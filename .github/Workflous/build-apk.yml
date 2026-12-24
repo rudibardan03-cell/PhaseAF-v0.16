@@ -31,6 +31,10 @@ jobs:
 
       - name: Patch Android project
         run: python3 ci/patch_android.py
+        - name: Pasang ikon
+        run: |
+          python3 -m pip install pillow
+          python3 ci/make_icons.py
 
       - name: Build debug APK
         working-directory: android
