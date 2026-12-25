@@ -130,7 +130,7 @@ public class UsbStereoPlugin extends Plugin {
         int min = AudioRecord.getMinBufferSize(sr, mask, AudioFormat.ENCODING_PCM_16BIT);
         if (min <= 0) return null;
         int buf = Math.max(min * 2, sr * ch * 2 / 5); // sekitar 200 ms
-        int[] sources = { MediaRecorder.AudioSource.UNPROCESSED, MediaRecorder.AudioSource.MIC };
+        int[] sources = { MediaRecorder.AudioSource.UNPROCESSED, MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC };
         for (int src : sources) {
             AudioRecord r = null;
             try {
@@ -177,7 +177,13 @@ public class UsbStereoPlugin extends Plugin {
             }
         }
 
-        int[] chTry = (wantCh >= 2) ? new int[] { 2, 1 } : new int[] { 1 };
+        if (reqId > 0 && dev == null) {
+            call.reject("Perangkat input yang dipilih tidak ditemukan. Pilih ulang di Setup.", "OPEN_FAILED");
+            return;
+        }
+
+        // Stereo hanya untuk USB; mic bawaan HP dibuka mono
+        int[] chTry = (wantCh >= 2 && dev != null && isUsb(dev)) ? new int[] { 2, 1 } : new int[] { 1 };
         int[] rateTry = (rate == 44100) ? new int[] { 44100, 48000 } : new int[] { rate, 44100 };
 
         AudioRecord r = null;
@@ -261,6 +267,7 @@ public class UsbStereoPlugin extends Plugin {
         ret.put("deviceId", shown != null ? shown.getId() : 0);
         ret.put("deviceName", shown != null ? String.valueOf(shown.getProductName()) : "Mikrofon bawaan");
         ret.put("usb", shown != null && isUsb(shown));
+        ret.put("routeVerified", dev != null && routed != null && routed.getId() == dev.getId());
         call.resolve(ret);
     }
 
