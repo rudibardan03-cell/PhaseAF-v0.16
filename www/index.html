@@ -1,85 +1,529 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><script src="usb-stereo-shim.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#1d1f22">
-<title>PhaseAF – Audio Analyzer</title>
+<meta charset="utf-8">
+<script src="usb-stereo-shim.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1d1f22">
+<title>PhaseAF – Audio Analyzer v0.22</title>
 <style>
-:root{--bg:#1e2023;--panel:#2b2e31;--panel2:#35393d;--line:#4a4e53;--txt:#f2f2f2;--muted:#a9adb2;--cyan:#17b317;--green:#17b317;--orange:#d9b34a;--purple:#c27bff;--pink:#f36cae;--coh:#ef4444}*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#1d1f22,#141619);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:78px}.app{max-width:760px;margin:auto;min-height:100vh}.top{position:sticky;top:0;z-index:5;background:#000000ed;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(12px)}.brand{font-weight:900;letter-spacing:2px;font-size:19px}.tag{font-size:10px;color:var(--orange);border:1px solid #6a5a2a;border-radius:5px;padding:2px 5px;margin-left:5px}.actions{display:flex;gap:8px}.btn,button,select,input{font:inherit;color:var(--txt)}button,.btn{background:#333538;border:1px solid #3c3e41;border-radius:9px;padding:9px 12px;cursor:pointer}button:active{transform:scale(.98)}button.primary{background:#129a12;color:#061406;border-color:#129a12;font-weight:800}button.active{border-color:var(--cyan);color:var(--cyan);background:#3e4043}button.warn{border-color:#7a6830;color:var(--orange)}button:disabled{opacity:.4}.status{padding:8px 15px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:8px}.meters{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 15px 12px}.meter{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}.bar{height:9px;background:#3a3c3f;border-radius:20px;overflow:hidden;flex:1}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#129a12,#17b317)}.db{font-variant-numeric:tabular-nums;color:#bfe8bf;min-width:32px}.page{display:none;padding:8px 14px 18px}.page.show{display:block}.card{background:linear-gradient(145deg,#27292c,#212326);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px;box-shadow:0 8px 24px #0003}.card h3{margin:0 0 10px;font-size:12px;letter-spacing:1px;color:#a5a7aa}.big{font-size:27px;color:var(--cyan);font-weight:800;font-variant-numeric:tabular-nums}.sub{font-size:11px;color:var(--muted)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}.grow{flex:1!important}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#2e3033;border-radius:9px;padding:10px}.stat b{display:block;font-size:18px;color:var(--cyan)}.plot{width:100%;height:300px;display:block;background:#000000;border:1px solid #3c3e41;border-radius:8px;touch-action:pan-y}.plot.tall{height:380px}.plot.small{height:210px}.controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.controls button{padding:7px 10px;font-size:12px}.nav{position:fixed;z-index:8;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#202225f5;border-top:1px solid var(--line);padding:7px 3px calc(7px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:2px}.nav button{border:0;background:transparent;color:#8e9093;padding:5px 2px;font-size:10px;border-radius:8px}.nav button span{display:block;font-size:20px;margin-bottom:2px}.nav button.active{color:var(--cyan);background:#383a3d}.field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px;min-width:0}.field input,.field select{width:100%;background:#1e2023;border:1px solid #3c3e41;border-radius:8px;padding:9px}.field input[type=range]{padding:0;accent-color:var(--cyan)}.trace{display:flex;align-items:center;gap:10px;padding:10px;background:#2d2f32;border-radius:9px;margin:8px 0}.dot{width:10px;height:10px;border-radius:50%;background:var(--purple)}.trace small{display:block;color:var(--muted)}.switch{accent-color:var(--cyan);width:42px;height:22px}.hidden{display:none!important}.notice{background:#37393c;border-left:3px solid var(--orange);padding:10px;border-radius:6px;color:#c5c7ca;font-size:12px;line-height:1.5}.pill{display:inline-block;border-radius:20px;background:#123a12;color:#3fce3f;padding:4px 8px;font-size:11px}.range{display:flex;gap:5px;align-items:center}.range input{min-width:0}.generator{background:#2e3033;border-radius:12px;padding:12px}.footer{text-align:center;color:#717376;font-size:10px;padding:15px}
-.stick{position:sticky;top:0;z-index:5;background:#000000f5;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.top{position:static!important;background:none!important;backdrop-filter:none!important;border:0!important}.status{font-size:11px}#transfer .plot{height:max(125px,calc((100vh - 335px)/2));height:max(125px,calc((100dvh - 335px)/2))}#transfer .card{padding:9px;margin-bottom:8px}#transfer .big{font-size:22px;line-height:1}#tfHead{padding:6px 10px!important}#tfHead .pill{font-size:11px;padding:4px 8px;white-space:nowrap}
-#transfer .controls{gap:5px;flex-wrap:nowrap!important;margin:7px 0;align-items:center}
-#transfer .controls button{padding:7px 6px;font-size:11.5px;min-width:0;white-space:nowrap}
-#transfer .controls.tf-row1 button{flex:1 1 auto}
-#transfer .controls.tf-row2 .sub{flex:0 0 auto;font-size:11px;margin-right:2px}
-#transfer .controls.tf-row2 button{flex:1 1 0;padding:7px 4px}
-#transfer .controls.tf-row3 button{flex:1 1 0;padding:7px 3px;font-size:11px;letter-spacing:-0.1px}
-#sdBtns button{padding:7px 8px;min-width:0;flex:1}
-.stick .top{padding:6px 14px!important}.stick .top button{padding:6px 11px}.stick .status{padding:3px 15px}.stick .meters{padding:0 15px 6px}.stick .meter{font-size:10px}.stick #warn{margin:0 12px 6px;padding:6px 10px;font-size:11px}
-.rb{font-size:10px;padding:2px 6px;border-radius:5px;background:#3a2226;color:#ff9aa2;margin-right:6px;font-weight:700}.rb.on{background:#123a12;color:#3fce3f}.app{min-height:0!important}.active{color:#d9b34a!important;border-color:#d9b34a!important;background:#3a3420!important}.plot,canvas{background-color:#000}
+:root{
+  --bg:#1e2023;--panel:#2b2e31;--panel2:#35393d;--line:#4a4e53;
+  --txt:#f2f2f2;--muted:#a9adb2;--cyan:#17b317;--green:#17b317;
+  --orange:#d9b34a;--purple:#c27bff;--pink:#f36cae;--coh:#ef4444
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  background:linear-gradient(180deg,#1d1f22,#141619);
+  color:var(--txt);
+  font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+.app{
+  max-width:760px;margin:auto;
+  height:100vh;height:100dvh;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.stick{
+  flex:0 0 auto;z-index:5;
+  background:#000000f5;backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 14px;background:none;border:0;
+}
+.brand{font-weight:900;letter-spacing:2px;font-size:19px}
+.tag{font-size:10px;color:var(--orange);border:1px solid #6a5a2a;border-radius:5px;padding:2px 5px;margin-left:5px}
+.actions{display:flex;gap:8px}
+.btn,button,select,input{font:inherit;color:var(--txt)}
+button,.btn{background:#333538;border:1px solid #3c3e41;border-radius:9px;padding:8px 11px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.primary{background:#129a12;color:#061406;border-color:#129a12;font-weight:800}
+button.active{border-color:var(--orange)!important;color:var(--orange)!important;background:#3a3420!important}
+button.warn{border-color:#7a6830;color:var(--orange)}
 button.coh-on{color:#ff6b6b!important;border-color:#ef4444!important;background:#3a1f22!important}
-.pop-wrap{position:relative;display:flex;flex:1 1 auto;min-width:0}
+button:disabled{opacity:.4}
+.stick .top button{padding:6px 11px}
+.status{padding:3px 15px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:8px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 15px 6px}
+.meter{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted)}
+.bar{height:8px;background:#3a3c3f;border-radius:20px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#129a12,#17b317)}
+.db{font-variant-numeric:tabular-nums;color:#bfe8bf;min-width:28px;text-align:right}
+.rb{font-size:10px;padding:2px 6px;border-radius:5px;background:#3a2226;color:#ff9aa2;margin-right:6px;font-weight:700}
+.rb.on{background:#123a12;color:#3fce3f}
+.stick #warn{margin:0 12px 6px;padding:6px 10px;font-size:11px}
+.notice{background:#37393c;border-left:3px solid var(--orange);padding:9px 10px;border-radius:6px;color:#c5c7ca;font-size:11.5px;line-height:1.45}
+.hidden{display:none!important}
+
+main{
+  flex:1 1 auto;min-height:0;
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.page{
+  display:none;
+  flex:1 1 auto;min-height:0;
+  padding:8px 10px;
+  overflow:hidden;
+}
+.page.show{display:flex;flex-direction:column;gap:8px}
+#setup.show{overflow-y:auto;-webkit-overflow-scrolling:touch;display:block;padding-bottom:18px}
+
+.card{
+  background:linear-gradient(145deg,#27292c,#212326);
+  border:1px solid var(--line);
+  border-radius:14px;padding:10px;
+  box-shadow:0 8px 24px #0003;
+  min-height:0;
+}
+.card.grow{
+  flex:1 1 auto;
+  display:flex;flex-direction:column;
+  min-height:0;
+}
+#setup .card{margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:12px;letter-spacing:1px;color:#a5a7aa}
+.big{font-size:22px;color:var(--cyan);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.sub{font-size:11px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:0 0 auto}
+.grow{flex:1!important}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pill{display:inline-block;border-radius:20px;background:#123a12;color:#3fce3f;padding:3px 8px;font-size:10.5px;white-space:nowrap}
+
+.plot{
+  width:100%;display:block;
+  background:#000000;border:1px solid #3c3e41;border-radius:8px;
+  touch-action:pan-y;
+  min-height:90px;
+}
+.plot.flex{flex:1 1 0;height:100%}
+.plot.small{height:190px;flex:0 0 auto}
+
+.controls{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 0;align-items:center}
+.controls.one{flex-wrap:nowrap!important}
+.controls button{padding:7px 6px;font-size:11.5px;min-width:0;white-space:nowrap}
+.controls.one>button,.controls.one>.pop-wrap>button{flex:1 1 0}
+.controls.tf-row2 .sub{flex:0 0 auto;font-size:11px;margin-right:2px}
+.controls.eq>button{flex:1 1 0!important;padding:6px 2px!important;font-size:10.5px;line-height:1.15;min-height:36px}
+#sdBtns button{padding:7px 6px;min-width:0;flex:1}
+
+.pop-wrap{position:relative;display:flex;flex:1 1 0;min-width:0}
 .pop-wrap>button{width:100%}
-.pop-menu{display:none;position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:#25272a;border:1px solid #d9b34a;border-radius:10px;padding:4px;z-index:20;box-shadow:0 10px 28px rgba(0,0,0,.65);flex-direction:column;gap:3px;min-width:78px}
+.pop-menu{
+  display:none;position:absolute;left:0;right:0;bottom:calc(100% + 5px);
+  background:#25272a;border:1px solid #d9b34a;border-radius:10px;padding:4px;
+  z-index:40;box-shadow:0 10px 28px rgba(0,0,0,.65);
+  flex-direction:column;gap:3px;min-width:74px;
+}
 .pop-menu.open{display:flex}
-.pop-menu button{width:100%;text-align:center;padding:8px 6px;font-size:12px;border:1px solid transparent;background:transparent;border-radius:7px;color:var(--txt)}
+.pop-menu button{
+  width:100%;text-align:center;padding:8px 6px;font-size:12px;
+  border:1px solid transparent;background:transparent;border-radius:7px;color:var(--txt);
+}
 .pop-menu button.active{color:#d9b34a!important;background:#3a3420!important;border-color:#7a6830!important;font-weight:700}
-</style></head><body><div class="app">
-<div class="stick"><header class="top"><div><span class="brand">PhaseAF</span><span class="tag">MOBILE v0.20</span></div><div class="actions"><button id="genBtn" class="warn">GEN OFF</button><button id="runBtn" class="primary">▶ RUN</button></div></header>
-<div class="status"><span id="stateText">Audio belum dimulai</span><span><b class="rb" id="runBadge">■ STOPPED</b><span id="sampleText">48 kHz · FFT 8192</span></span></div>
-<div class="meters"><div class="meter">MEAS <div class="bar"><i id="measBar"></i></div><span class="db" id="measDb">—</span></div><div class="meter">REF <div class="bar"><i id="refBar"></i></div><span class="db" id="refDb">—</span></div></div></div>
-<main>
-<section class="page show" id="transfer"><div class="card" id="tfHead"><div class="row" style="flex-wrap:nowrap;gap:8px;align-items:center"><div class="big" id="tfDelay">— ms</div><span class="pill" id="polarity">POL —</span><span class="pill" id="calBadge">FLAT</span><span class="sub" style="margin-left:auto;white-space:nowrap">Coh <b id="cohVal">—%</b></span></div></div><div class="notice hidden" id="warn" style="margin-bottom:8px"></div><div class="card"><canvas id="magPlot" class="plot"></canvas><canvas id="phasePlot" class="plot" style="margin-top:8px"></canvas>
-<div class="controls tf-row1" style="margin-top:8px">
-  <div class="pop-wrap">
-    <button id="octDropBtn" class="active">1/12 ▾</button>
-    <div class="pop-menu" id="octMenu">
-      <button data-oct="3">1/3</button>
-      <button data-oct="6">1/6</button>
-      <button class="active" data-oct="12">1/12</button>
-      <button data-oct="24">1/24</button>
-      <button data-oct="48">1/48</button>
+
+.field{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:11.5px;min-width:0}
+.field input,.field select{width:100%;background:#1e2023;border:1px solid #3c3e41;border-radius:8px;padding:7px 8px;font-size:12px}
+.field input[type=range]{padding:0;accent-color:var(--cyan)}
+
+.trace{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#2d2f32;border-radius:9px;margin:6px 0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--purple);flex-shrink:0}
+.trace small{display:block;color:var(--muted);font-size:10.5px}
+.trace button{padding:6px 8px;font-size:11.5px}
+
+/* Sub-tabs untuk halaman Traces */
+.subtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:0 0 auto;margin-bottom:8px}
+.subtabs button{padding:8px 4px;font-size:12px;font-weight:700;background:#25272b;border:1px solid #3c3e41;color:var(--muted)}
+.subpane{display:none;flex:1 1 auto;min-height:0;flex-direction:column;gap:8px;overflow:hidden}
+.subpane.show{display:flex}
+.subpane.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* Bottom Navigation */
+.nav{
+  flex:0 0 auto;z-index:8;
+  display:flex;justify-content:center;
+  background:#202225f5;border-top:1px solid var(--line);
+  padding:6px 3px calc(6px + env(safe-area-inset-bottom));
+  backdrop-filter:blur(12px);
+}
+.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.nav button{border:0;background:transparent;color:#8e9093;padding:5px 2px;font-size:10px;border-radius:8px}
+.nav button span{display:block;font-size:19px;margin-bottom:1px}
+.nav button.active{color:var(--orange)!important;background:#3a3420!important;border:1px solid rgba(217,179,74,.35)!important}
+
+/* Generator Drawer */
+#generator{
+  display:none;position:fixed;z-index:25;bottom:66px;left:0;right:0;
+  max-width:760px;margin:auto;background:#2b2e31;
+  border:1px solid #3c3e41;border-radius:16px 16px 0 0;
+  max-height:70vh;overflow:auto;padding:16px;
+}
+#tfHead{padding:6px 10px!important;flex:0 0 auto}
+#rtaHead{padding:6px 10px!important;flex:0 0 auto}
+#delHead{padding:8px 10px!important;flex:0 0 auto}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stick">
+    <header class="top">
+      <div><span class="brand">PhaseAF</span><span class="tag">MOBILE v0.22</span></div>
+      <div class="actions">
+        <button id="genBtn" class="warn">GEN OFF</button>
+        <button id="runBtn" class="primary">▶ RUN</button>
+      </div>
+    </header>
+    <div class="status">
+      <span id="stateText">Audio belum dimulai</span>
+      <span><b class="rb" id="runBadge">■ STOPPED</b><span id="sampleText">48 kHz · FFT 8192</span></span>
+    </div>
+    <div class="meters">
+      <div class="meter">MEAS <div class="bar"><i id="measBar"></i></div><span class="db" id="measDb">—</span></div>
+      <div class="meter">REF <div class="bar"><i id="refBar"></i></div><span class="db" id="refDb">—</span></div>
+    </div>
+    <div class="notice hidden" id="warn"></div>
+  </div>
+
+  <main>
+    <!-- 1. TRANSFER -->
+    <section class="page show" id="transfer">
+      <div class="card" id="tfHead">
+        <div class="row" style="flex-wrap:nowrap;gap:8px;align-items:center">
+          <div class="big" id="tfDelay">— ms</div>
+          <span class="pill" id="polarity">POL —</span>
+          <span class="pill" id="calBadge">FLAT</span>
+          <span class="sub" style="margin-left:auto;white-space:nowrap">Coh <b id="cohVal">—%</b></span>
+        </div>
+      </div>
+      <div class="card grow">
+        <canvas id="magPlot" class="plot flex"></canvas>
+        <canvas id="phasePlot" class="plot flex" style="margin-top:6px"></canvas>
+        <div class="controls one" style="margin-top:7px">
+          <div class="pop-wrap">
+            <button id="octDropBtn" class="active">1/12 ▾</button>
+            <div class="pop-menu" id="octMenu">
+              <button data-oct="3">1/3</button>
+              <button data-oct="6">1/6</button>
+              <button class="active" data-oct="12">1/12</button>
+              <button data-oct="24">1/24</button>
+              <button data-oct="48">1/48</button>
+            </div>
+          </div>
+          <button id="freezeBtn">HOLD</button>
+          <button id="autoDly" class="active">AUTO DLY</button>
+          <button id="cohCurveBtn" class="coh-on">COH CURVE</button>
+        </div>
+        <div class="controls one tf-row2" id="fineDly">
+          <span class="sub">Fine ms</span>
+          <button id="fdMinus">−</button>
+          <div class="pop-wrap" style="flex:1.2 1 0">
+            <button id="fdStepBtn" class="active">.01 ms ▾</button>
+            <div class="pop-menu" id="fdMenu">
+              <button data-fds="1">1 ms</button>
+              <button data-fds="0.1">.1 ms</button>
+              <button class="active" data-fds="0.01">.01 ms</button>
+            </div>
+          </div>
+          <button id="fdPlus">+</button>
+          <button id="fdReset">→ AUTO</button>
+        </div>
+        <div class="controls one eq">
+          <button id="cohBtn" class="active">COH ≥50%</button>
+          <button id="winBtn">WIN OFF</button>
+          <button id="mrBtn">MR OFF</button>
+          <button id="yBtn">Y ±24</button>
+          <button id="flatBtn">FLAT DLY</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RTA (FULL LAYAR) -->
+    <section class="page" id="rta">
+      <div class="card" id="rtaHead">
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+          <div><div class="sub">REAL TIME ANALYZER</div><div class="big" id="rtaLevel">— dBFS</div></div>
+          <span class="pill">LIVE SPECTRUM</span>
+        </div>
+      </div>
+      <div class="card grow">
+        <canvas id="rtaPlot" class="plot flex"></canvas>
+        <div class="controls one">
+          <div class="pop-wrap">
+            <button id="rtaOctBtn" class="active">1/12 ▾</button>
+            <div class="pop-menu" id="rtaOctMenu">
+              <button data-oct="3">1/3</button>
+              <button data-oct="6">1/6</button>
+              <button class="active" data-oct="12">1/12</button>
+              <button data-oct="24">1/24</button>
+              <button data-oct="48">1/48</button>
+            </div>
+          </div>
+          <button id="rtaBtn" class="active">RTA ON</button>
+          <button id="peakBtn" class="active">PEAK</button>
+          <button id="clearPeak">CLR PK</button>
+        </div>
+        <div class="grid2" style="margin-top:6px;flex:0 0 auto">
+          <label class="field">Weighting
+            <select id="weight">
+              <option value="Z">Z (Flat)</option>
+              <option value="A">A-weighted</option>
+              <option value="C">C-weighted</option>
+            </select>
+          </label>
+          <label class="field">Input channel
+            <select id="rtaChannel">
+              <option value="0">Input 1 / Left</option>
+              <option value="1">Input 2 / Right</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DELAY / IR (FULL LAYAR) -->
+    <section class="page" id="delay">
+      <div class="card" id="delHead">
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-end">
+          <div>
+            <div class="sub" id="delTitle">Detected acoustic delay</div>
+            <div class="big" id="delayBig">— ms</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+            <span class="pill" id="distance">DIST — m</span>
+            <span class="pill" id="confidence">CONF —%</span>
+            <span class="pill" id="delayPol">POLARITY —</span>
+          </div>
+        </div>
+        <div class="controls one" style="margin-top:7px">
+          <button id="findBtn" class="primary">FIND DELAY</button>
+          <button id="captureBtn">CAPTURE / HOLD</button>
+          <button id="setTfBtn">SET TF DELAY</button>
+        </div>
+      </div>
+      <div class="card grow">
+        <h3 style="margin-bottom:4px">IMPULSE RESPONSE</h3>
+        <canvas id="irPlot" class="plot flex"></canvas>
+        <div class="controls one" style="margin-top:7px">
+          <button class="active" id="linearBtn">Linear IR</button>
+          <button id="etcBtn">ETC (dB)</button>
+          <label class="field" style="flex:0 0 92px;flex-direction:row;align-items:center;gap:5px;justify-content:flex-end">
+            <span>°C</span>
+            <input id="temp" type="number" value="30" min="-10" max="50" style="width:56px;padding:6px">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TRACES (3 SUB-HALAMAN: Daftar, Align A+B, Trace C) -->
+    <section class="page" id="traces">
+      <div class="card grow">
+        <div class="subtabs">
+          <button class="active" data-sub="daftar">Daftar</button>
+          <button data-sub="alignab">Align A+B</button>
+          <button data-sub="tracec">Trace C</button>
+        </div>
+
+        <!-- Sub-tab 1: Daftar -->
+        <div class="subpane show scroll" id="sub-daftar">
+          <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+            <div>
+              <h3>REFERENCE TRACES</h3>
+              <b id="traceCount" style="font-size:12px">0 saved on device</b>
+            </div>
+            <div class="row">
+              <button id="importBtn">Import TXT</button>
+              <button class="primary" id="exportBtn">Export TXT</button>
+              <input id="importFile" type="file" accept=".txt,.csv,.json,text/plain" multiple class="hidden">
+            </div>
+          </div>
+          <label class="field">Smoothing ekspor TXT
+            <select id="expSm">
+              <option value="0">Sesuai data (tanpa tambahan)</option>
+              <option value="3">1/3 oktaf</option>
+              <option value="6">1/6 oktaf</option>
+              <option value="12">1/12 oktaf</option>
+              <option value="24">1/24 oktaf</option>
+              <option value="48">1/48 oktaf</option>
+            </select>
+          </label>
+          <div id="traceList" style="flex:1 1 auto;overflow-y:auto;min-height:60px"></div>
+          <button id="saveTrace" class="primary" style="width:100%;flex:0 0 auto;padding:10px">+ SAVE CURRENT TRACE</button>
+        </div>
+
+        <!-- Sub-tab 2: Align A+B -->
+        <div class="subpane" id="sub-alignab">
+          <canvas id="sumPlot" class="plot flex"></canvas>
+          <div class="grid2" style="flex:0 0 auto">
+            <label class="field">Align dari (Hz)<input id="alLo" type="number" value="60"></label>
+            <label class="field">sampai (Hz)<input id="alHi" type="number" value="150"></label>
+          </div>
+          <div class="grid2" style="flex:0 0 auto">
+            <label class="field">Trace A<select id="traceA"></select></label>
+            <label class="field">Trace B<select id="traceB"></select></label>
+          </div>
+          <div class="controls one" id="sdBtns" style="flex:0 0 auto;margin:0">
+            <span class="sub" style="flex:0 0 auto">Delay B</span>
+            <button data-sd="-1">−1</button>
+            <button data-sd="-0.1">−.1</button>
+            <button data-sd="-0.01">−.01</button>
+            <button data-sd="0">0</button>
+            <button data-sd="0.01">+.01</button>
+            <button data-sd="0.1">+.1</button>
+            <button data-sd="1">+1</button>
+          </div>
+          <div class="row" style="flex-wrap:nowrap;flex:0 0 auto;gap:8px">
+            <input id="sumDelay" type="range" min="-20" max="20" step="0.01" value="0" style="flex:1;accent-color:var(--green)">
+            <input id="sumDelayNum" type="number" step="0.01" value="0.00" inputmode="decimal" style="width:74px;background:#1e2023;border:1px solid #3c3e41;border-radius:8px;padding:6px;text-align:center">
+          </div>
+          <div class="row" style="justify-content:space-between;flex-wrap:nowrap;flex:0 0 auto">
+            <label class="sub" style="color:var(--txt)"><input id="invertB" type="checkbox"> Invert polarity B</label>
+            <span class="sub" id="sumDelayLabel">0.00 ms</span>
+          </div>
+          <button id="alignBtn" class="primary" style="width:100%;flex:0 0 auto;padding:10px">AUTO ALIGN</button>
+          <div class="sub" id="alignRes" style="flex:0 0 auto"></div>
+        </div>
+
+        <!-- Sub-tab 3: Trace C -->
+        <div class="subpane" id="sub-tracec">
+          <canvas id="sumPlotC" class="plot flex"></canvas>
+          <div class="grid2" style="flex:0 0 auto">
+            <label class="field">Align dari (Hz)<input id="alLoC" type="number" value="60"></label>
+            <label class="field">sampai (Hz)<input id="alHiC" type="number" value="150"></label>
+          </div>
+          <label class="field" style="flex:0 0 auto">Trace C (opsional)<select id="traceC"></select></label>
+          <label class="field" style="flex:0 0 auto">Delay C (ms)<input id="delayC" type="number" step="0.01" value="0.00" inputmode="decimal"></label>
+          <label class="sub" style="color:var(--txt);flex:0 0 auto"><input id="invertC" type="checkbox"> Invert polarity C</label>
+          <button id="alignC" class="primary" style="width:100%;flex:0 0 auto;padding:10px">AUTO ALIGN C ke A+B</button>
+          <div class="sub" id="alignCRes" style="flex:0 0 auto">Pakai rentang Hz di atas (ubah ke area crossover C).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SETUP -->
+    <section class="page" id="setup">
+      <div class="card">
+        <h3>INPUT SOURCE</h3>
+        <div class="controls">
+          <button id="micSource" class="active">Audio Interface / Mic</button>
+          <button id="simSource">Simulator</button>
+        </div>
+        <details>
+          <summary style="cursor:pointer;margin:6px 0">Info input</summary>
+          <div class="notice">Untuk pengukuran nyata gunakan USB audio interface class-compliant 2 input / 2 output. Berikan izin mikrofon saat diminta Android/Chrome.</div>
+        </details>
+        <label class="field" style="margin-top:10px">Perangkat input (pilih USB interface)
+          <select id="devSel"><option value="">Default sistem</option></select>
+        </label>
+        <label class="field" style="margin-top:10px">Sumber referensi
+          <select id="refMode">
+            <option value="auto">Otomatis (internal bila HP hanya 1 kanal)</option>
+            <option value="loop">Loopback Input 2 (interface 2-in)</option>
+            <option value="int">Internal (sinyal generator)</option>
+          </select>
+        </label>
+        <div class="grid2" style="margin-top:10px">
+          <label class="field">Sample rate<select id="sampleRate"><option>48000</option><option>44100</option></select></label>
+          <label class="field">FFT size<select id="fftSize"><option>4096</option><option selected>8192</option><option>16384</option></select></label>
+        </div>
+        <div class="controls">
+          <button id="connectBtn" class="primary">CONNECT AUDIO</button>
+          <button id="disconnectBtn">DISCONNECT</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>MICROPHONE CALIBRATION</h3>
+        <p class="sub" style="margin:0 0 8px">Import file kalibrasi .cal atau .txt (frekuensi Hz dan koreksi dB).</p>
+        <div class="row">
+          <button id="calBtn" class="primary">IMPORT .CAL / .TXT</button>
+          <button id="calClr">HAPUS</button>
+          <span class="sub" id="calStatus">Flat (No Calibration)</span>
+        </div>
+        <label class="sub" style="display:block;margin-top:8px"><input id="calInv" type="checkbox"> Pakai nilai apa adanya (tanpa dibalik)</label>
+        <label style="display:block;margin-top:6px"><input id="calUse" type="checkbox" checked> Pakai kalibrasi</label>
+        <input id="calFile" type="file" accept=".cal,.txt,.csv" class="hidden">
+      </div>
+
+      <div class="card">
+        <h3>2-IN / 2-OUT USB-C WIRING</h3>
+        <details>
+          <summary style="cursor:pointer;margin:6px 0">Lihat cara pasang kabel</summary>
+          <ol class="sub" style="line-height:1.8;padding-left:20px">
+            <li>Hubungkan interface USB 2-channel ke HP.</li>
+            <li>Input 1 (Left): mikrofon ukur, aktifkan phantom 48V bila ECM8000 membutuhkannya.</li>
+            <li>Output 2 (Right) loopback ke Input 2 (Right) sebagai referensi.</li>
+            <li>Output 1 ke amplifier / PA. Aktifkan generator Pink Noise lalu ukur.</li>
+          </ol>
+        </details>
+        <label class="field" style="margin-top:8px">Sound speed correction
+          <input id="temp2" type="range" min="-10" max="50" value="30">
+          <span id="tempLabel">30 °C</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>ABOUT PHASEAF</h3>
+        <b>PhaseAF Mobile Analyzer · v0.22</b>
+        <p class="sub" style="margin-top:6px">v0.22 — Menggabungkan mesin v0.20 (kurva koherensi merah + skala 0–100%, popup smoothing &amp; Fine ms, tombol rata 1 baris) dengan tata letak full layar tanpa scroll untuk RTA, Delay/IR, dan 3 sub-halaman Traces (Daftar, Align A+B, Trace C).</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="nav">
+    <div class="navinner">
+      <button class="active" data-page="transfer"><span>⌁</span>Transfer</button>
+      <button data-page="rta"><span>▥</span>RTA</button>
+      <button data-page="delay"><span>◖</span>Delay / IR</button>
+      <button data-page="traces"><span>◈</span>Traces</button>
+      <button data-page="setup"><span>⚙</span>Setup</button>
     </div>
   </div>
-  <button id="freezeBtn">HOLD</button>
-  <button id="autoDly" class="active">AUTO DLY</button>
-  <button id="cohCurveBtn" class="coh-on">COH CURVE</button>
-</div>
-<div class="controls tf-row2" id="fineDly">
-  <span class="sub">Fine ms</span>
-  <button id="fdMinus">−</button>
-  <div class="pop-wrap" style="flex:1.25 1 0">
-    <button id="fdStepBtn" class="active">.01 ms ▾</button>
-    <div class="pop-menu" id="fdMenu">
-      <button data-fds="1">1 ms</button>
-      <button data-fds="0.1">.1 ms</button>
-      <button class="active" data-fds="0.01">.01 ms</button>
+
+  <div id="generator">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h3 style="margin:0">SIGNAL GENERATOR</h3>
+      <button id="closeGen">✕</button>
     </div>
+    <div class="big" style="font-size:18px;color:var(--orange);margin-bottom:8px">OUTPUT LIVE</div>
+    <div class="controls one">
+      <button data-wave="pink" class="active">Pink Noise</button>
+      <button data-wave="white">White Noise</button>
+      <button data-wave="sine">Sine</button>
+      <button data-wave="sweep">Log Sweep</button>
+    </div>
+    <label class="field" style="margin-top:10px">Output level <b id="outLabel">-24 dBFS RMS</b>
+      <input id="outLevel" type="range" min="-70" max="-12" value="-24">
+    </label>
+    <label class="field" style="margin-top:10px">Output ke
+      <select id="genCh">
+        <option value="LR">Kiri + Kanan (Out 2 = loopback referensi)</option>
+        <option value="L">Kiri saja (ke PA)</option>
+        <option value="R">Kanan saja</option>
+      </select>
+    </label>
+    <label class="field" style="margin-top:10px">Frekuensi Sine (Hz)
+      <input id="toneFreq" type="number" value="1000" min="20" max="20000">
+    </label>
+    <div class="controls one" style="margin-top:10px">
+      <button id="genStart" class="primary">START OUTPUT</button>
+      <button id="genStop">STOP OUTPUT</button>
+    </div>
+    <div class="notice" style="margin-top:10px">Perhatikan volume amplifier. Mulai dari level rendah untuk mencegah bunyi keras mendadak.</div>
   </div>
-  <button id="fdPlus">+</button>
-  <button id="fdReset">→ AUTO</button>
 </div>
-<div class="controls tf-row3">
-  <button id="cohBtn" class="active">COH ≥50%</button>
-  <button id="winBtn">WIN OFF</button>
-  <button id="mrBtn">MR OFF</button>
-  <button id="yBtn">Y ±24</button>
-  <button id="flatBtn">FLAT DLY</button>
-</div>
-</div></section>
-<section class="page" id="rta"><div class="card"><div class="row" style="justify-content:space-between"><div><div class="sub">REAL TIME ANALYZER</div><div class="big" id="rtaLevel">— dBFS</div></div><span class="pill">LIVE SPECTRUM</span></div></div><div class="card"><canvas id="rtaPlot" class="plot tall"></canvas><div class="controls"><button data-oct="3">1/3</button><button data-oct="6">1/6</button><button class="active" data-oct="12">1/12</button><button data-oct="24">1/24</button><button data-oct="48">1/48</button><button id="rtaBtn" class="active">RTA ON</button><button id="peakBtn">PEAK</button><button id="clearPeak">CLR PK</button></div><div class="row"><label class="field grow">Weighting<select id="weight"><option value="Z">Z (Flat)</option><option value="A">A-weighted</option><option value="C">C-weighted</option></select></label><label class="field grow">Input channel<select id="rtaChannel"><option value="0">Input 1 / Left</option><option value="1">Input 2 / Right</option></select></label></div></div></section>
-<section class="page" id="delay"><div class="card"><div class="sub"><span id="delTitle">Detected acoustic delay</span></div><div class="big" id="delayBig">— ms</div><div class="row" style="justify-content:space-between;margin-top:8px"><span class="pill" id="distance">DIST — m</span><span class="pill" id="confidence">CONF —%</span><span class="pill" id="delayPol">POLARITY —</span></div><div class="controls"><button id="findBtn" class="primary">FIND DELAY</button><button id="captureBtn">CAPTURE / HOLD</button><button id="setTfBtn">SET TF DELAY</button></div></div><div class="card"><h3>IMPULSE RESPONSE</h3><canvas id="irPlot" class="plot tall"></canvas><div class="controls"><button class="active" id="linearBtn">Linear IR</button><button id="etcBtn">ETC (dB)</button><label class="field">Temperature °C<input id="temp" type="number" value="20" min="-10" max="50"></label></div></div><div class="notice">Delay dipastikan dari korelasi silang dua kanal. Sambungkan referensi elektrik ke Input 2 (Right) dan mikrofon ke Input 1 (Left). Bila perangkat hanya memberikan satu kanal, pengukuran transfer function dan delay dua kanal tidak dapat bekerja dengan benar.</div></section>
-<section class="page" id="traces"><div class="card"><div class="row" style="justify-content:space-between"><div><h3>REFERENCE TRACES</h3><b id="traceCount">0 saved on device</b></div><div class="row"><button id="importBtn">Import TXT</button><button class="primary" id="exportBtn">Export TXT</button><input id="importFile" type="file" accept=".txt,.csv,.json,text/plain" multiple class="hidden"></div></div><div class="card" style="margin-top:12px;background:#2d2f32"><b>VIRTUAL ALIGNMENT SUM (A + B + C)</b><p class="sub">Simulasi penjumlahan dua trace dengan pergeseran delay dan polaritas. Bukan pengukuran akustik langsung.</p><label class="field">Trace A<select id="traceA"></select></label><label class="field" style="margin-top:8px">Trace B<select id="traceB"></select></label><label class="field" style="margin-top:8px">Delay B: <b id="sumDelayLabel">0.00 ms</b><input id="sumDelay" type="range" min="-20" max="20" step="0.01" value="0"></label><div class="controls" id="sdBtns" style="margin-top:8px"><button data-sd="-1">−1</button><button data-sd="-0.1">−.1</button><button data-sd="-0.01">−.01</button><button data-sd="0">0</button><button data-sd="0.01">+.01</button><button data-sd="0.1">+.1</button><button data-sd="1">+1</button></div><label class="field" style="margin-top:8px">Delay B pasti (ms) — ketik angka<input id="sumDelayNum" type="number" step="0.01" value="0.00" inputmode="decimal"></label><label><input id="invertB" type="checkbox"> Invert polarity B</label><div class="row" style="margin-top:8px"><label class="field grow">Align dari (Hz)<input id="alLo" type="number" value="60"></label><label class="field grow">sampai (Hz)<input id="alHi" type="number" value="150"></label></div><button id="alignBtn" class="primary" style="width:100%;margin-top:8px">AUTO ALIGN</button><div class="sub" id="alignRes" style="margin-top:6px"></div><label class="field" style="margin-top:12px">Trace C (opsional)<select id="traceC"></select></label><label class="field" style="margin-top:8px">Delay C (ms)<input id="delayC" type="number" step="0.01" value="0.00" inputmode="decimal"></label><label><input id="invertC" type="checkbox"> Invert polarity C</label><button id="alignC" class="primary" style="width:100%;margin-top:8px">AUTO ALIGN C ke A+B</button><div class="sub" id="alignCRes" style="margin-top:6px">Pakai rentang Hz di atas (ubah ke area crossover C).</div><canvas id="sumPlot" class="plot small" style="margin-top:10px"></canvas></div><label class="field" style="margin-bottom:8px">Smoothing ekspor TXT<select id="expSm"><option value="0">Sesuai data (tanpa tambahan)</option><option value="3">1/3 oktaf</option><option value="6">1/6 oktaf</option><option value="12">1/12 oktaf</option><option value="24">1/24 oktaf</option><option value="48">1/48 oktaf</option></select></label><div id="traceList"></div><button id="saveTrace" class="primary" style="width:100%">+ SAVE CURRENT TRACE</button></div></section>
-<section class="page" id="setup"><div class="card"><h3>INPUT SOURCE</h3><div class="controls"><button id="micSource" class="active">Audio Interface / Mic</button><button id="simSource">Simulator</button></div><details><summary style="cursor:pointer;margin:6px 0">Info input</summary><div class="notice">Untuk pengukuran nyata gunakan USB audio interface class-compliant 2 input / 2 output. Berikan izin mikrofon saat diminta Android/Chrome.</div></details><label class="field" style="margin-top:12px">Perangkat input (pilih USB interface)<select id="devSel"><option value="">Default sistem</option></select></label><label class="field" style="margin-top:12px">Sumber referensi<select id="refMode"><option value="auto">Otomatis (internal bila HP hanya 1 kanal)</option><option value="loop">Loopback Input 2 (interface 2-in)</option><option value="int">Internal (sinyal generator)</option></select></label><div class="grid2" style="margin-top:12px"><label class="field">Sample rate<select id="sampleRate"><option>48000</option><option>44100</option></select></label><label class="field">FFT size<select id="fftSize"><option>4096</option><option selected>8192</option><option>16384</option></select></label></div><div class="controls"><button id="connectBtn" class="primary">CONNECT AUDIO</button><button id="disconnectBtn">DISCONNECT</button></div></div><div class="card"><h3>MICROPHONE CALIBRATION</h3><p class="sub">Import file kalibrasi .cal atau .txt (frekuensi Hz dan koreksi dB).</p><div class="row"><button id="calBtn" class="primary">IMPORT .CAL / .TXT</button><button id="calClr">HAPUS</button><span class="sub" id="calStatus">Flat (No Calibration)</span><label class="sub"><input id="calInv" type="checkbox"> Pakai nilai apa adanya (tanpa dibalik)</label><label style="display:block;margin-top:8px"><input id="calUse" type="checkbox" checked> Pakai kalibrasi</label><input id="calFile" type="file" accept=".cal,.txt,.csv" class="hidden"></div></div><div class="card"><h3>2-IN / 2-OUT USB-C WIRING</h3><details><summary style="cursor:pointer;margin:6px 0">Lihat cara pasang kabel</summary><ol class="sub" style="line-height:1.8;padding-left:20px"><li>Hubungkan interface USB 2-channel ke HP.</li><li>Input 1 (Left): mikrofon ukur, aktifkan phantom 48V bila ECM8000 membutuhkannya.</li><li>Output 2 (Right) loopback ke Input 2 (Right) sebagai referensi.</li><li>Output 1 ke amplifier / PA. Aktifkan generator Pink Noise lalu ukur.</li></ol></details><label class="field">Sound speed correction<input id="temp2" type="range" min="-10" max="50" value="20"><span id="tempLabel">20 °C</span></label></div><div class="card"><h3>ABOUT PHASEAF</h3><b>PhaseAF Mobile Analyzer · v0.20</b><details><summary style="cursor:pointer;margin:6px 0">Riwayat dan keterangan</summary><p class="sub">v0.20 — kurva koherensi merah di grafik magnitude (dengan skala kanan 0–100% dan info Coh % di tooltip), dropdown popup smoothing &amp; Fine ms, baris tombol Transfer rata 1 baris tanpa turun.</p><p class="sub">v0.18 — status CAL/FLAT di Transfer dan ekspor, pilihan "apa adanya" tersimpan. v0.17 — koherensi per bin, RTA jalan tanpa referensi + ON/OFF, Trace C, centang kalibrasi.</p><p class="sub">Riwayat: v0.15 — AUTO DLY memakai median agar stabil, tombol muat satu baris, ikon ekspor, jam lokal. v0.11 — tema abu arang, otomatis referensi internal untuk mic 1 kanal, peringatan ringkas. v0.10.2 — data juga dikosongkan jika MEAS hilang. v0.10.1 — data dikosongkan jika referensi hilang, peringatan di semua tab, status ringkas, FLAT DLY dipindah. v0.10 — tombol FLAT DLY, Y mengikuti level kurva, judul grafik tidak tertimpa. v0.9.2 — hilangkan area scroll kosong, Y AUTO lebih rapat dengan angka bulat. v0.9.1 — header ringkas, label LIVE/STOPPED, skala Y magnitude (±12/±24/±48/AUTO), meter berwarna, pesan ekspor sementara. v0.9 — jendela multi-resolusi (MR) untuk bass, deteksi sound card otomatis, judul delay sesuai mode. v0.8 — suhu default 30 °C tersimpan, coherence blanking, IR windowing, interpolasi bass, smoothing ekspor TXT. v0.7 — kursor sentuh pada grafik. v0.6 — tombol fine delay + input angka Delay B. v0.5 — AUTO ALIGN, impor/ekspor TXT. v0.4 — ringkasan Transfer 1 baris. v0.3 — fine delay, grafik 1 layar. v0.2 — referensi internal. v0.1 — mesin TF/IR/RTA ditulis ulang.</p><p class="sub">Aplikasi analisis audio berbasis Web Audio API. Trace dan kalibrasi tersimpan di browser (localStorage); ekspor JSON untuk cadangan.</p></details></div></section>
-</main>
-<div class="nav"><div class="navinner"><button class="active" data-page="transfer"><span>⌁</span>Transfer</button><button data-page="rta"><span>▥</span>RTA</button><button data-page="delay"><span>◖</span>Delay / IR</button><button data-page="traces"><span>◈</span>Traces</button><button data-page="setup"><span>⚙</span>Setup</button></div></div>
-<div class="page" id="generator" style="display:none;position:fixed;z-index:7;bottom:68px;left:0;right:0;max-width:760px;margin:auto;background:#2b2e31;border:1px solid #3c3e41;border-radius:16px 16px 0 0;max-height:70vh;overflow:auto;padding:18px"><div class="row" style="justify-content:space-between"><h3>SIGNAL GENERATOR</h3><button id="closeGen">✕</button></div><div class="big" style="font-size:19px;color:var(--orange)">OUTPUT LIVE</div><div class="controls"><button data-wave="pink" class="active">Pink Noise</button><button data-wave="white">White Noise</button><button data-wave="sine">Sine</button><button data-wave="sweep">Log Sweep</button></div><label class="field">Output level <b id="outLabel">-24 dBFS RMS</b><input id="outLevel" type="range" min="-70" max="-12" value="-24"></label><label class="field" style="margin-top:10px">Output ke<select id="genCh"><option value="LR">Kiri + Kanan (Out 2 = loopback referensi)</option><option value="L">Kiri saja (ke PA)</option><option value="R">Kanan saja</option></select></label><label class="field" style="margin-top:10px">Frekuensi Sine (Hz)<input id="toneFreq" type="number" value="1000" min="20" max="20000"></label><div class="controls"><button id="genStart" class="primary">START OUTPUT</button><button id="genStop">STOP OUTPUT</button></div><div class="notice">Perhatikan volume amplifier. Mulai dari level rendah untuk mencegah bunyi keras mendadak.</div></div>
-<div class="footer">PhaseAF · Browser audio engine · hasil bergantung pada kemampuan perangkat</div></div>
+
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),PI=Math.PI,COL={c:'#17b317',o:'#d9b34a',p:'#c27bff',m:'#828487',g:'#17b317',r:'#ef4444'};
 const G=[];for(let i=0;i<480;i++)G.push(20*Math.pow(1000,i/479));
 const st=(k,d)=>{try{return JSON.parse(localStorage.getItem('paf_'+k))??d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('paf_'+k,JSON.stringify(v))}catch(e){}};
-let ctx,stream,node,mute,tm=0,running=false,sim=false,freeze=false,held=false,peakOn=true,oct=12,fft=8192,rate=48000,page='transfer',wave='pink',autoDly=true,tfDly=0,irEtc=false,mono=false,showTr=null,wp=0,filled=0,bufL=new Float32Array(1),bufR=bufL,lv=[-99,-99,0,0],peak=[],rd={},cal=st('cal',[]),traces=st('traces',[]),last={delay:0,mag:[],raw:[],coh:[],ir:null},wn=0,wa,cur={f:null,t:null},cohThr=50,showCoh=true,fdStepVal=0.01,winMs=0,ex=0,maxS=8,mr=false,mrN=0,forceInt=false,gc=null,gg=null,gs=null,refInt=false,shift=0,gOwn=true,mg=null,sc=0,sameN=0;
+let ctx,stream,node,mute,tm=0,running=false,sim=false,freeze=false,held=false,peakOn=true,oct=12,fft=8192,rate=48000,page='transfer',subPage='daftar',wave='pink',autoDly=true,tfDly=0,irEtc=false,mono=false,showTr=null,wp=0,filled=0,bufL=new Float32Array(1),bufR=bufL,lv=[-99,-99,0,0],peak=[],rd={},cal=st('cal',[]),traces=st('traces',[]),last={delay:0,mag:[],raw:[],coh:[],ir:null},wn=0,wa,cur={f:null,t:null},cohThr=50,showCoh=true,fdStepVal=0.01,winMs=0,ex=0,maxS=8,mr=false,mrN=0,forceInt=false,gc=null,gg=null,gs=null,refInt=false,shift=0,gOwn=true,mg=null,sc=0,sameN=0;
 let stBase='',stT=0,setState=s=>{const tr=/^(Diekspor|Trace tersimpan)/.test(s);$('stateText').textContent=s;if(!tr)stBase=s;else{clearTimeout(stT);stT=setTimeout(()=>{$('stateText').textContent=stBase},3000)}};
+
 // ---------- DSP ----------
 function fftReal(re,im){const n=re.length;let j=0;for(let i=1;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}for(let len=2;len<=n;len<<=1){const a=-2*PI/len,w0=Math.cos(a),w1=Math.sin(a),hl=len/2;for(let i=0;i<n;i+=len){let wr=1,wi=0;for(let k=0;k<hl;k++){const u=i+k,v=u+hl,tr=re[v]*wr-im[v]*wi,ti=re[v]*wi+im[v]*wr;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti;const nw=wr*w0-wi*w1;wi=wr*w1+wi*w0;wr=nw}}}}
 function ifft(re,im){const n=re.length;for(let i=0;i<n;i++)im[i]=-im[i];fftReal(re,im);for(let i=0;i<n;i++){re[i]/=n;im[i]=-im[i]/n}}
@@ -114,15 +558,23 @@ const base=pi<h?pi:pi-n,X=[],Y=[];let me=1;if(irEtc){me=0;for(let j=0;j<1024;j++
 for(let j=0;j<1024;j++){const i=(pi-128+j+n)%n;X.push((base-128+j)/rate*1000);Y.push(irEtc?20*Math.log10(Math.hypot(ar[i],ai[i])/me+1e-5):re[i]/pv)}
 Object.assign(last,{delay:dly,conf,pol,ir:{x:X,y:Y}});if(autoDly&&conf>20)tfDly=dly;
 const ps=pol>0?'+ NORMAL':'− INVERTED';$('delTitle').textContent=refInt?'DELAY TOTAL (LATENSI SISTEM + AKUSTIK)':'DETECTED ACOUSTIC DELAY';$('delayBig').textContent=(dly+(refInt?shift/rate*1000:0)).toFixed(2).replace(/^-(?=0\.00)/,'')+' ms';$('distance').textContent=refInt?'DIST — · sisa '+dly.toFixed(2)+' ms':'DIST '+dist.toFixed(2).replace(/^-(?=0\.00)/,'')+' m · '+(331.3+.606*temp).toFixed(1)+' m/s';$('confidence').textContent='CONF '+conf.toFixed(0)+'%';$('polarity').textContent='POL '+ps;$('delayPol').textContent='POLARITY '+ps}
+
 // ---------- Plot ----------
 const near=(a,v)=>{let l=0,h=a.length-1;while(h-l>1){const m=(l+h)>>1;if(a[m]<v)l=m;else h=m}return Math.abs(a[l]-v)<=Math.abs(a[h]-v)?l:h};
-const BS={phasePlot:{unit:'°',title:'PHASE °',xmin:20,xmax:2e4,ymin:-180,ymax:180},magPlot:{unit:' dB',title:'MAGNITUDE dB',xmin:20,xmax:2e4,ymin:-24,ymax:24},rtaPlot:{unit:' dB',xmin:20,xmax:2e4,ymin:-102,ymax:0,rta:1},sumPlot:{unit:' dB',xmin:20,xmax:2e4,ymin:-36,ymax:12},irPlot:{log:false,xmin:-2,xmax:20,ymin:-1.1,ymax:1.1}};
-function plot(id,o){rd[id]=o;const c=$(id),r=c.getBoundingClientRect();if(r.width<10)return;const d=Math.min(devicePixelRatio||1,2),w=c.width=Math.round(r.width*d),h=c.height=Math.round(r.height*d),x=c.getContext('2d'),L=42*d,R=10*d,T=10*d,B=24*d,pw=w-L-R,ph=h-T-B,lg=o.log!==false,X=v=>L+pw*(lg?Math.log10(v/o.xmin)/Math.log10(o.xmax/o.xmin):(v-o.xmin)/(o.xmax-o.xmin)),Y=v=>T+ph*(o.ymax-v)/(o.ymax-o.ymin);
+const BS={
+  phasePlot:{unit:'°',title:'PHASE °',xmin:20,xmax:2e4,ymin:-180,ymax:180},
+  magPlot:{unit:' dB',title:'MAGNITUDE dB',xmin:20,xmax:2e4,ymin:-24,ymax:24},
+  rtaPlot:{unit:' dB',xmin:20,xmax:2e4,ymin:-102,ymax:0,rta:1},
+  sumPlot:{unit:' dB',xmin:20,xmax:2e4,ymin:-36,ymax:12},
+  sumPlotC:{unit:' dB',xmin:20,xmax:2e4,ymin:-36,ymax:12},
+  irPlot:{log:false,xmin:-2,xmax:20,ymin:-1.1,ymax:1.1}
+};
+function plot(id,o){rd[id]=o;const c=$(id);if(!c)return;const r=c.getBoundingClientRect();if(r.width<10||r.height<10)return;const d=Math.min(devicePixelRatio||1,2),w=c.width=Math.round(r.width*d),h=c.height=Math.round(r.height*d),x=c.getContext('2d'),L=40*d,R=10*d,T=10*d,B=22*d,pw=w-L-R,ph=h-T-B,lg=o.log!==false,X=v=>L+pw*(lg?Math.log10(v/o.xmin)/Math.log10(o.xmax/o.xmin):(v-o.xmin)/(o.xmax-o.xmin)),Y=v=>T+ph*(o.ymax-v)/(o.ymax-o.ymin);
 x.fillStyle='#000000';x.fillRect(0,0,w,h);x.strokeStyle='#2c2f33';x.fillStyle='#838588';x.lineWidth=1;x.font=10*d+'px system-ui';
 if(o.rta){for(let v=-12;v>=-96;v-=12){const y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText(v,3*d,y+3*d)}}else for(let i=0;i<=4;i++){const y=T+ph*i/4;x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillText((o.ymax-(o.ymax-o.ymin)*i/4).toFixed(o.ymax-o.ymin<10?1:0),3*d,y+3*d)}
 let tk=[];if(lg)tk=[20,50,100,200,500,1e3,2e3,5e3,1e4,2e4];else{const s=Math.max(1,Math.round((o.xmax-o.xmin)/6));for(let t=Math.ceil(o.xmin/s)*s;t<=o.xmax;t+=s)tk.push(t)}
 if(o.rta){tk=[31.5,63,125,250,500,1e3,2e3,4e3,8e3,16e3];for(let f=20;f<2e4;f*=Math.pow(2,1/3)){x.beginPath();x.moveTo(X(f),T);x.lineTo(X(f),T+ph);x.stroke()}}
-tk.forEach(t=>{const xx=X(t);x.beginPath();x.moveTo(xx,T);x.lineTo(xx,T+ph);x.stroke();x.fillText(lg?(t>=1e3?t/1e3+'k':t):t+'ms',xx-8*d,h-7*d)});
+tk.forEach(t=>{const xx=X(t);x.beginPath();x.moveTo(xx,T);x.lineTo(xx,T+ph);x.stroke();x.fillText(lg?(t>=1e3?t/1e3+'k':t):t+'ms',xx-8*d,h-6*d)});
 if(!lg&&o.xmin<0&&o.xmax>0){x.strokeStyle='#555';x.beginPath();x.moveTo(X(0),T);x.lineTo(X(0),T+ph);x.stroke()}
 x.save();x.beginPath();x.rect(L,T,pw,ph);x.clip();(o.series||[]).forEach(s=>{if(!s.y||!s.y.length)return;const xs=s.x||G,sy=s.coh?v=>T+ph*(1-Math.max(0,Math.min(1,v))):Y,tr=ok=>{x.beginPath();let pen=false,py=0;s.y.forEach((v,i)=>{if(!isFinite(v)||(ok&&!ok[i])){pen=false;return}const px=X(xs[i]),yy=sy(v);if(!pen||(s.wrap&&Math.abs(v-py)>180))x.moveTo(px,yy);else x.lineTo(px,yy);pen=true;py=v})},fl=al=>{x.lineTo(X(xs[s.y.length-1]),Y(o.ymin));x.lineTo(X(xs[0]),Y(o.ymin));x.closePath();x.globalAlpha=al;x.fillStyle=s.c;x.fill();x.globalAlpha=1};x.strokeStyle=s.c;x.lineWidth=(s.w||2)*d;
 if(s.bars){const k=Math.pow(2,.5/s.bars),y0=Y(o.ymin);x.fillStyle=s.c;s.y.forEach((v,i)=>{const a=Math.floor(X(xs[i]/k)),b=Math.floor(X(xs[i]*k)),yy=Y(Math.max(o.ymin,Math.min(o.ymax,v)));x.fillRect(a,yy,Math.max(1,b-a-(b-a>=4*d?d:0)),y0-yy)});return}
@@ -131,11 +583,12 @@ x.restore();
 if(o.cohAxis){x.save();x.fillStyle='#ef4444';x.font='bold '+9.5*d+'px system-ui';x.textAlign='right';[['100%',0],['50%',.5],['0%',1]].forEach(([lb,t])=>{const yy=T+ph*t+(t===0?9*d:t===1?-3*d:3*d);x.fillText(lb,w-R-3*d,yy)});x.restore()}
 if(o.title){x.fillStyle='#b0b2b5';x.font='bold '+10*d+'px system-ui';(x.save(),x.fillStyle='#000000cc',x.fillRect((L+6*d)-3*d,(T+13*d)-11*d,x.measureText(o.title).width+6*d,15*d),x.restore(),x.fillText(o.title,L+6*d,T+13*d))}
 const cv=lg?cur.f:cur.t;if(cv!=null&&cv>=o.xmin&&cv<=o.xmax){const xx=X(cv);x.save();x.strokeStyle='#eff1f4';x.lineWidth=d;x.setLineDash([4*d,3*d]);x.beginPath();x.moveTo(xx,T);x.lineTo(xx,T+ph);x.stroke();x.restore();const ln=[{t:lg?(cv>=1000?(cv/1000).toFixed(2)+' kHz':cv.toFixed(0)+' Hz'):cv.toFixed(2)+' ms',c:'#eff1f4'}];(o.series||[]).forEach(s=>{if(!s.y||!s.y.length)return;const v=s.y[near(s.x||G,cv)];if(isFinite(v)){if(s.coh)ln.push({t:'Coh '+Math.round(v*100)+'%',c:s.c});else ln.push({t:v.toFixed(o.dec??1)+(o.unit||''),c:s.c})}});x.font='bold '+11*d+'px system-ui';const bw=Math.max(...ln.map(q=>x.measureText(q.t).width))+12*d,bh=ln.length*14*d+6*d;let bx=xx+8*d;if(bx+bw>w-R)bx=xx-8*d-bw;const by=T+18*d;x.fillStyle='rgba(30,32,35,.92)';x.fillRect(bx,by,bw,bh);x.strokeStyle='#434548';x.strokeRect(bx,by,bw,bh);ln.forEach((q,i)=>{x.fillStyle=q.c;x.fillText(q.t,bx+6*d,by+14*d*(i+1)-d)})}}
+
 const wr=d=>((d%360)+540)%360-180,trD=t=>t&&{m:t.mag,p:t.phase.map((p,i)=>wr(p+360*G[i]*t.delay/1000))};
 let yr=24;
 function yRange(ok){const v=[];last.mag.forEach((x,i)=>{if(isFinite(x)&&(!ok||ok[i]))v.push(x)});if(v.length<8)return{ymin:-(yr||24),ymax:yr||24};v.sort((p,q)=>p-q);const at=k=>v[Math.floor(v.length*k)];if(yr>0){const c=Math.round(at(.7)/6)*6;return{ymin:c-yr,ymax:c+yr}}const hi=at(.97),lo=Math.max(at(.03),hi-60),need=Math.max(hi-lo,6)*1.15,st=[3,5,6,10,12,15,20].find(n=>n*4>=need)||20,c=Math.round((lo+hi)/2/st)*st;return{ymin:c-2*st,ymax:c+2*st}}
-function flatDly(){if(!last||!last.raw){setState('Jalankan RUN dulu.');return}let best=-1,bt=tfDly;for(let k=-250;k<=250;k++){const t=tfDly+k/100;let re=0,im=0;last.raw.forEach((p,i)=>{const f=G[i];if(f<500||f>8000)return;const w=last.coh?last.coh[i]**2:1,a=(p+360*f*t/1000)*PI/180;if(isFinite(a)){re+=w*Math.cos(a);im+=w*Math.sin(a)}});const m=re*re+im*im;if(m>best){best=m;bt=t}}autoDly=false;$('autoDly').classList.remove('active');tfDly=Math.round(bt*100)/100;drawTF()}
-function drawTF(){if(!last.mag.length)return;const hasCoh=last.coh&&last.coh.length===G.length,fm=winMs?1.5/(winMs/1000):0,ok=(cohThr||winMs)?G.map((f,i)=>(!cohThr||!hasCoh||last.coh[i]>=cohThr/100)&&f>=fm):null;const ph=last.raw.map((p,i)=>wr(p+360*G[i]*tfDly/1000)),t=showTr&&trD(traces.find(x=>x.id==showTr));
+function flatDly(){if(!last||!last.raw||!last.raw.length){setState('Jalankan RUN dulu.');return}let best=-1,bt=tfDly;for(let k=-250;k<=250;k++){const t=tfDly+k/100;let re=0,im=0;last.raw.forEach((p,i)=>{const f=G[i];if(f<500||f>8000)return;const w=last.coh?last.coh[i]**2:1,a=(p+360*f*t/1000)*PI/180;if(isFinite(a)){re+=w*Math.cos(a);im+=w*Math.sin(a)}});const m=re*re+im*im;if(m>best){best=m;bt=t}}autoDly=false;$('autoDly').classList.remove('active');tfDly=Math.round(bt*100)/100;drawTF()}
+function drawTF(){if(!last.mag.length){plot('magPlot',BS.magPlot);plot('phasePlot',BS.phasePlot);return}const hasCoh=last.coh&&last.coh.length===G.length,fm=winMs?1.5/(winMs/1000):0,ok=(cohThr||winMs)?G.map((f,i)=>(!cohThr||!hasCoh||last.coh[i]>=cohThr/100)&&f>=fm):null;const ph=last.raw.map((p,i)=>wr(p+360*G[i]*tfDly/1000)),t=showTr&&trD(traces.find(x=>x.id==showTr));
 const magSer=[{y:last.mag,c:COL.c,fill:1,ok}].concat(t?[{y:t.m,c:COL.p}]:[]).concat(showCoh&&hasCoh?[{y:last.coh,c:COL.r,w:1.6,coh:1}]:[]);
 plot('magPlot',{...BS.magPlot,...yRange(ok),cohAxis:showCoh&&hasCoh,series:magSer});
 plot('phasePlot',{...BS.phasePlot,series:[{y:ph,c:COL.o,wrap:1,ok}].concat(t?[{y:t.p,c:COL.p,wrap:1}]:[])});
@@ -143,18 +596,57 @@ $('tfDelay').textContent=tfDly.toFixed(2).replace(/^-(?=0\.00)/,'')+' ms'}
 function drawRTA(W){const ch=+$('rtaChannel').value,S=ch?W.sxx:W.syy,df=rate/fft,wt=$('weight').value,v=[],fc=[];for(let f=20;f<2e4;){const e=f*Math.pow(2,1/oct),c=f*Math.pow(2,.5/oct);let k1=Math.max(1,Math.ceil(f/df)),k2=Math.min(fft/2-1,Math.floor(e/df)),s=0;if(k2<k1){const k=Math.max(1,Math.round(c/df));s=S[k]*(e-f)/df}else for(let k=k1;k<=k2;k++)s+=S[k];v.push(10*Math.log10(s+1e-14)+wgt(c,wt)+(ch?0:calAt(c)));fc.push(c);f=e}
 let tot=0;for(let k=Math.ceil(20/df);k<Math.min(fft/2,2e4/df);k++)tot+=S[k]*Math.pow(10,wgt(k*df,wt)/10);$('rtaLevel').textContent=(10*Math.log10(tot+1e-14)).toFixed(1)+' dBFS'+(wt==='Z'?'':'('+wt+')');
 if(peak.length!==v.length)peak=v.slice();else peak=peak.map((p,i)=>Math.max(p,v[i]));let pm=0;v.forEach((q,i)=>{if(q>v[pm])pm=i});const pf=fc[pm];plot('rtaPlot',{...BS.rtaPlot,title:v[pm]>-100?'Puncak: '+(pf>=1e3?(pf/1e3).toFixed(2)+' kHz':pf.toFixed(0)+' Hz'):'',series:[{x:fc,y:v,c:COL.c,bars:oct}].concat(peakOn?[{x:fc,y:peak,c:COL.o,w:1.2}]:[])})}
-function drawIR(){const q=last.ir;if(!q)return;plot('irPlot',{unit:irEtc?' dB':'',dec:irEtc?1:2,log:false,xmin:q.x[0],xmax:q.x[q.x.length-1],ymin:irEtc?-80:-1.1,ymax:irEtc?0:1.1,series:[{x:q.x,y:q.y,c:COL.c,fill:1,w:1.5}]})}
+function drawIR(){const q=last.ir;if(!q||!q.x.length){plot('irPlot',BS.irPlot);return}plot('irPlot',{unit:irEtc?' dB':'',dec:irEtc?1:2,log:false,xmin:q.x[0],xmax:q.x[q.x.length-1],ymin:irEtc?-80:-1.1,ymax:irEtc?0:1.1,series:[{x:q.x,y:q.y,c:COL.c,fill:1,w:1.5}]})}
+
 const trSel=id=>traces.find(t=>t.id==$(id).value);
 function sumVec(list){return G.map((f,i)=>{let re=0,im=0;for(const[t,d,sg]of list){const p=t.phase[i]*PI/180-2*PI*f*d/1000,a=sg*Math.pow(10,t.mag[i]/20);re+=a*Math.cos(p);im+=a*Math.sin(p)}return[re,im]})}
 const ab=()=>[[trSel('traceA'),0,1],[trSel('traceB'),+$('sumDelay').value,$('invertB').checked?-1:1]];
-function drawSum(){const a=trSel('traceA'),b=trSel('traceB'),c=trSel('traceC');if(!a||!b){plot('sumPlot',BS.sumPlot);return}const list=ab();if(c)list.push([c,+$('delayC').value||0,$('invertC').checked?-1:1]);const v=sumVec(list).map(([r,q])=>20*Math.log10(Math.hypot(r,q)+1e-9)),ser=[{y:a.mag,c:COL.m,w:1},{y:b.mag,c:COL.g,w:1}];if(c)ser.push({y:c.mag,c:COL.o,w:1});ser.push({y:v,c:COL.p,fill:1});let top=-200;ser.forEach(q=>q.y.forEach(m=>{if(m>top)top=m}));const ymax=Math.max(12,Math.ceil((top+1)/12)*12);plot('sumPlot',{...BS.sumPlot,ymin:ymax-48,ymax,series:ser})}
+function drawSum(){
+  const a=trSel('traceA'),b=trSel('traceB'),c=trSel('traceC');
+  if(!a||!b){plot('sumPlot',BS.sumPlot);plot('sumPlotC',BS.sumPlotC);return}
+  // Grafik A+B
+  const vAB=sumVec(ab()).map(([r,q])=>20*Math.log10(Math.hypot(r,q)+1e-9));
+  const serAB=[{y:a.mag,c:COL.m,w:1},{y:b.mag,c:COL.g,w:1},{y:vAB,c:COL.p,fill:1}];
+  let topAB=-200;serAB.forEach(q=>q.y.forEach(m=>{if(m>topAB)topAB=m}));
+  const ymaxAB=Math.max(12,Math.ceil((topAB+1)/12)*12);
+  plot('sumPlot',{...BS.sumPlot,ymin:ymaxAB-48,ymax:ymaxAB,series:serAB});
+  // Grafik A+B+C
+  const list=ab();if(c)list.push([c,+$('delayC').value||0,$('invertC').checked?-1:1]);
+  const vC=sumVec(list).map(([r,q])=>20*Math.log10(Math.hypot(r,q)+1e-9));
+  const serC=[{y:a.mag,c:COL.m,w:1},{y:b.mag,c:COL.g,w:1}];
+  if(c)serC.push({y:c.mag,c:COL.o,w:1});
+  serC.push({y:vC,c:COL.p,fill:1});
+  let topC=-200;serC.forEach(q=>q.y.forEach(m=>{if(m>topC)topC=m}));
+  const ymaxC=Math.max(12,Math.ceil((topC+1)/12)*12);
+  plot('sumPlotC',{...BS.sumPlotC,ymin:ymaxC-48,ymax:ymaxC,series:serC});
+}
 $('traceC').onchange=$('invertC').onchange=$('delayC').oninput=drawSum;
-$('alignC').onclick=()=>{const a=trSel('traceA'),b=trSel('traceB'),c=trSel('traceC'),o=$('alignCRes');if(!a||!b||!c||a===b||c===a||c===b){o.textContent='Pilih tiga trace berbeda (A, B, C).';return}const lo=+$('alLo').value||60,hi=+$('alHi').value||150,base=sumVec(ab()),ix=[];G.forEach((f,i)=>{if(f>=lo&&f<=hi)ix.push(i)});if(!ix.length){o.textContent='Rentang Hz tidak valid.';return}
+$('alLoC').oninput=()=>{$('alLo').value=$('alLoC').value};
+$('alHiC').oninput=()=>{$('alHi').value=$('alHiC').value};
+$('alLo').oninput=()=>{$('alLoC').value=$('alLo').value};
+$('alHi').oninput=()=>{$('alHiC').value=$('alHi').value};
+$('alignC').onclick=()=>{const a=trSel('traceA'),b=trSel('traceB'),c=trSel('traceC'),o=$('alignCRes');if(!a||!b||!c||a===b||c===a||c===b){o.textContent='Pilih tiga trace berbeda (A, B, C).';return}const lo=+$('alLoC').value||60,hi=+$('alHiC').value||150,base=sumVec(ab()),ix=[];G.forEach((f,i)=>{if(f>=lo&&f<=hi)ix.push(i)});if(!ix.length){o.textContent='Rentang Hz tidak valid.';return}
 const pw=(d,sg)=>{let p=0;for(const i of ix){const ph=c.phase[i]*PI/180-2*PI*G[i]*d/1000,m=sg*Math.pow(10,c.mag[i]/20),r=base[i][0]+m*Math.cos(ph),q=base[i][1]+m*Math.sin(ph);p+=r*r+q*q}return 10*Math.log10(p/ix.length+1e-12)};
 let bd=0,bs=1,bv=-1e9;for(const sg of[1,-1])for(let k=-2000;k<=2000;k++){const v=pw(k/100,sg);if(v>bv){bv=v;bd=k/100;bs=sg}}$('delayC').value=bd.toFixed(2);$('invertC').checked=bs<0;drawSum();const beda=[b,c].some(t=>Math.abs(t.delay-a.delay)>.005);o.textContent='Terbaik: delay C '+bd.toFixed(2)+' ms, polaritas C '+(bs>0?'normal':'terbalik')+' · +'+(bv-pw(0,1)).toFixed(1)+' dB vs tanpa delay pada '+lo+'–'+hi+' Hz'+(beda?' · PERHATIAN: delay ukur trace berbeda':'')};
-const redraw=()=>document.querySelectorAll('#'+page+' canvas').forEach(c=>c.id==='sumPlot'?drawSum():plot(c.id,rd[c.id]||BS[c.id]));
-function nav(id){page=id;document.querySelectorAll('.page[id]').forEach(p=>{if(p.id!=='generator')p.classList.toggle('show',p.id===id)});document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));redraw()}
+
+const redraw=()=>document.querySelectorAll('#'+page+' canvas').forEach(c=>{
+  if(c.id==='sumPlot'||c.id==='sumPlotC')drawSum();
+  else plot(c.id,rd[c.id]||BS[c.id]);
+});
+function nav(id){
+  page=id;
+  document.querySelectorAll('main > .page[id]').forEach(p=>p.classList.toggle('show',p.id===id));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  setTimeout(redraw,20);
+}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>nav(b.dataset.page));
+document.querySelectorAll('.subtabs button').forEach(b=>b.onclick=()=>{
+  subPage=b.dataset.sub;
+  document.querySelectorAll('.subtabs button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.subpane').forEach(p=>p.classList.toggle('show',p.id==='sub-'+subPage));
+  setTimeout(drawSum,20);
+});
+
 // ---------- Update loop ----------
 function locTime(v){const d=new Date(v);if(isNaN(d))return v;const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
 function rb(o){dh=[];const e=$('runBadge');e.textContent=o?'● LIVE':'■ STOPPED';e.classList.toggle('on',!!o)}
@@ -167,6 +659,7 @@ if(page==='rta'&&rtaOn)drawRTA(W);
 if(m){wn.textContent='Mic 1 kanal: tekan GEN, atau pakai UCA222.';wn.classList.remove('hidden')}else if(lv[1]<-60||lv[0]<-60){wn.textContent=lv[1]>=-60?'Sinyal ukur (Input 1 / MEAS) hampir tidak ada. Periksa mic, preamp, atau kabel Input L.':(refInt?'Referensi internal diam. Tekan GEN lalu START OUTPUT (pink noise).':'Sinyal referensi (Input 2) hampir tidak ada. Pastikan loopback Output R → Input R dan generator aktif.');wn.classList.remove('hidden')}else wn.classList.add('hidden');
 if(!m&&(lv[1]<-60||lv[0]<-60)){noRef();return}
 if(!m){est(W);if(mr){if(mrN++%5===0&&!mrCompute())tf(W)}else tf(W)}if(page==='transfer'&&!m)drawTF();else if(page==='delay'&&!m)drawIR()}
+
 // ---------- Audio input ----------
 const WK=`class C extends AudioWorkletProcessor{constructor(){super();this.n=0;this.l=new Float32Array(1024);this.r=new Float32Array(1024)}process(q){const i=q[0];if(i&&i[0]){const a=i[0],b=i[1],ch=i.length;for(let k=0;k<a.length;k++){this.l[this.n]=a[k];this.r[this.n]=b?b[k]:0;if(++this.n===1024){this.port.postMessage([this.l,this.r,ch],[this.l.buffer,this.r.buffer]);this.l=new Float32Array(1024);this.r=new Float32Array(1024);this.n=0}}}return true}}registerProcessor('cap',C)`;
 function pinkGen(){let a=0,b=0,c=0,d=0,e=0,f=0,g=0;return()=>{const w=Math.random()*2-1;a=.99886*a+w*.0555179;b=.99332*b+w*.0750759;c=.969*c+w*.153852;d=.8665*d+w*.3104856;e=.55*e+w*.5329522;f=-.7616*f-w*.016898;const p=(a+b+c+d+e+f+g+w*.5362)*.11;g=w*.115926;return p}}
@@ -186,6 +679,7 @@ function disconnect(q,keep){if(!(keep===true&&gOwn))stopGen();refInt=false;shift
 $('runBtn').onclick=()=>{if(running){disconnect(true);setState('Pengukuran dihentikan')}else{forceInt=false;connect()}};$('connectBtn').onclick=()=>{forceInt=false;connect()};$('disconnectBtn').onclick=()=>disconnect();$('devSel').onchange=$('refMode').onchange=()=>running&&!sim&&connect();
 $('simSource').onclick=()=>{$('simSource').classList.add('active');$('micSource').classList.remove('active')};$('micSource').onclick=()=>{$('micSource').classList.add('active');$('simSource').classList.remove('active')};
 $('fftSize').onchange=()=>{fft=+$('fftSize').value;$('sampleText').textContent=Math.round(rate/1000)+' kHz · FFT '+fft;peak=[]};
+
 // ---------- Kontrol ----------
 $('findBtn').onclick=()=>{held=false;$('captureBtn').textContent='CAPTURE / HOLD';const W=welch();if(W&&!mono)est(W);drawIR()};
 $('captureBtn').onclick=()=>{held=!held;$('captureBtn').textContent=held?'RELEASE HOLD':'CAPTURE / HOLD';$('captureBtn').classList.toggle('active',held)};
@@ -195,15 +689,18 @@ $('linearBtn').onclick=()=>{irEtc=false;$('linearBtn').classList.add('active');$
 $('freezeBtn').onclick=()=>{freeze=!freeze;$('freezeBtn').textContent=freeze?'UNHOLD':'HOLD';$('freezeBtn').classList.toggle('active',freeze)};
 function syncOctUI(){
   $('octDropBtn').textContent='1/'+oct+' ▾';
+  $('rtaOctBtn').textContent='1/'+oct+' ▾';
   document.querySelectorAll('[data-oct]').forEach(x=>x.classList.toggle('active',+x.dataset.oct===oct));
 }
 document.querySelectorAll('[data-oct]').forEach(b=>b.onclick=()=>{oct=+b.dataset.oct;peak=[];syncOctUI();saveSet();closePops();if(page==='transfer')drawTF()});
 $('peakBtn').classList.add('active');
 $('rtaBtn').onclick=()=>{rtaOn=!rtaOn;rtaUI();saveSet()};$('peakBtn').onclick=()=>{peakOn=!peakOn;$('peakBtn').classList.toggle('active',peakOn)};$('clearPeak').onclick=()=>peak=[];$('rtaChannel').onchange=()=>peak=[];
 $('temp').oninput=()=>{$('temp2').value=$('temp').value;$('tempLabel').textContent=$('temp').value+' °C';saveSet()};$('temp2').oninput=()=>{$('temp').value=$('temp2').value;$('tempLabel').textContent=$('temp2').value+' °C';saveSet()};
-// ---------- Popup Dropdowns (Smoothing & Fine ms) ----------
+
+// ---------- Popup Dropdowns ----------
 function closePops(){document.querySelectorAll('.pop-menu.open').forEach(m=>m.classList.remove('open'))}
 $('octDropBtn').onclick=e=>{e.stopPropagation();const m=$('octMenu'),was=m.classList.contains('open');closePops();if(!was)m.classList.add('open')};
+$('rtaOctBtn').onclick=e=>{e.stopPropagation();const m=$('rtaOctMenu'),was=m.classList.contains('open');closePops();if(!was)m.classList.add('open')};
 $('fdStepBtn').onclick=e=>{e.stopPropagation();const m=$('fdMenu'),was=m.classList.contains('open');closePops();if(!was)m.classList.add('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('.pop-wrap'))closePops()});
 function syncFdUI(){
@@ -212,6 +709,7 @@ function syncFdUI(){
   document.querySelectorAll('[data-fds]').forEach(x=>x.classList.toggle('active',+x.dataset.fds===fdStepVal));
 }
 document.querySelectorAll('[data-fds]').forEach(b=>b.onclick=()=>{fdStepVal=+b.dataset.fds;syncFdUI();saveSet();closePops()});
+
 // ---------- Generator ----------
 const lin=()=>Math.pow(10,+$('outLevel').value/20)*(wave==='pink'||wave==='white'?1:Math.SQRT2);
 function mkBuf(A,k){const sr=A.sampleRate,n=sr*(k==='sweep'?7:10),b=A.createBuffer(1,n,sr),d=b.getChannelData(0);if(k==='sweep'){const T=6,K=Math.log(1000);for(let i=0;i<sr*T;i++){const t=i/sr;d[i]=Math.sin(2*PI*20*T/K*(Math.exp(t/T*K)-1))*Math.min(1,t*20,(T-t)*20)}}else{const pg=pinkGen();let s=0;for(let i=0;i<n;i++){d[i]=k==='pink'?pg():Math.random()*2-1;s+=d[i]*d[i]}const g=1/Math.sqrt(s/n);for(let i=0;i<n;i++)d[i]=Math.max(-3,Math.min(3,d[i]*g))}return b}
@@ -223,6 +721,7 @@ $('outLevel').oninput=()=>{$('outLabel').textContent=$('outLevel').value+' dBFS 
 const fdStep=v=>{autoDly=false;$('autoDly').classList.remove('active');tfDly=Math.round((tfDly+v)*100)/100;drawTF()};
 [['fdMinus',-1],['fdPlus',1]].forEach(([id,dir])=>{const b=$(id);let a=0,c=0;const stop=()=>{clearTimeout(a);clearInterval(c)};b.onpointerdown=e=>{e.preventDefault();fdStep(dir*fdStepVal);a=setTimeout(()=>c=setInterval(()=>fdStep(dir*fdStepVal),70),400)};b.onpointerup=b.onpointerleave=b.onpointercancel=stop});
 $('fdReset').onclick=()=>{autoDly=true;$('autoDly').classList.add('active');tfDly=last.delay;drawTF()};
+
 // ---------- Trace ----------
 const persist=()=>{sv('traces',traces);renderTraces()};
 function saveCurrent(){if(!last.mag.length){setState('Belum ada data TF. Jalankan RUN dulu.');return}traces.unshift({id:Date.now(),name:'TF '+(traces.length+1),cal:calTag(),sm:oct,delay:+tfDly.toFixed(3),mag:last.mag.map(v=>+v.toFixed(2)),phase:last.raw.map(v=>+v.toFixed(1)),coh:last.coh.map(v=>+v.toFixed(2)),time:new Date().toISOString()});persist();setState('Trace tersimpan')}
@@ -252,6 +751,7 @@ $('sumDelayNum').onchange=()=>{const v=parseFloat($('sumDelayNum').value);if(isF
 $('alignBtn').onclick=()=>{const a=traces.find(t=>t.id==$('traceA').value),b=traces.find(t=>t.id==$('traceB').value),o=$('alignRes');if(!a||!b||a===b){o.textContent='Pilih dua trace berbeda (A dan B).';return}const lo=+$('alLo').value||60,hi=+$('alHi').value||150,ix=[];G.forEach((f,i)=>{if(f>=lo&&f<=hi)ix.push(i)});if(ix.length<3){o.textContent='Rentang frekuensi terlalu sempit.';return}
 const sl=$('sumDelay'),mn=+sl.min,mx=+sl.max,sp=+sl.step||.05,pw=(d,s)=>{let p=0;for(const i of ix){const f=G[i],pa=a.phase[i]*PI/180,pb=b.phase[i]*PI/180-2*PI*f*d/1000,ma=Math.pow(10,a.mag[i]/20),mb=s*Math.pow(10,b.mag[i]/20),re=ma*Math.cos(pa)+mb*Math.cos(pb),im=ma*Math.sin(pa)+mb*Math.sin(pb);p+=re*re+im*im}return 10*Math.log10(p/ix.length+1e-12)};
 let bd=0,bs=1,bv=-1e9;for(const s of[1,-1])for(let d=mn;d<=mx+1e-9;d+=.01){const v=pw(d,s);if(v>bv){bv=v;bd=d;bs=s}}bd=Math.max(mn,Math.min(mx,Math.round(bd/sp)*sp));bv=pw(bd,bs);sl.value=bd;$('invertB').checked=bs<0;sl.oninput();o.textContent='Terbaik: delay B '+bd.toFixed(2)+' ms, polaritas B '+(bs>0?'normal':'terbalik')+' · rata-rata '+bv.toFixed(1)+' dB ('+(bv-pw(0,1)>=0?'+':'')+(bv-pw(0,1)).toFixed(1)+' dB vs tanpa delay) pada '+lo+'–'+hi+' Hz'};
+
 // ---------- Kalibrasi ----------
 const calTag=()=>cal.length&&calOn?'CAL':'FLAT';
 function calBadge(){const b=$('calBadge');b.textContent=calTag();b.style.color=calTag()==='CAL'?'':'#e05252'}
@@ -259,7 +759,8 @@ setTimeout(calBadge,0);
 function calUI(){setTimeout(calBadge,0);$('calStatus').textContent=cal.length?cal.length+' titik kalibrasi dimuat':'Flat (No Calibration)'}
 $('calBtn').onclick=()=>$('calFile').click();$('calFile').onchange=async e=>{const txt=await e.target.files[0].text();cal=txt.split(/\r?\n/).map(l=>l.trim().split(/[\s,;\t]+/).map(Number)).filter(a=>a.length>=2&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&a[0]>0).map(a=>({f:a[0],db:a[1]})).sort((a,b)=>a.f-b.f);sv('cal',cal);calUI();e.target.value=''};
 $('calClr').onclick=()=>{cal=[];sv('cal',cal);calUI()};
-document.querySelectorAll('canvas.plot').forEach(c=>{const mv=e=>{const o=rd[c.id]||BS[c.id],r=c.getBoundingClientRect(),dd=c.width/r.width,t=((e.clientX-r.left)*dd-42*dd)/(c.width-52*dd),lg=o.log!==false,k=lg?'f':'t';cur[k]=(t<0||t>1)?null:lg?o.xmin*Math.pow(o.xmax/o.xmin,t):o.xmin+t*(o.xmax-o.xmin);redraw()};c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(x){}mv(e)});c.addEventListener('pointermove',e=>{if(c.hasPointerCapture&&c.hasPointerCapture(e.pointerId))mv(e)})});
+document.querySelectorAll('canvas.plot').forEach(c=>{const mv=e=>{const o=rd[c.id]||BS[c.id],r=c.getBoundingClientRect(),dd=c.width/r.width,t=((e.clientX-r.left)*dd-40*dd)/(c.width-50*dd),lg=o.log!==false,k=lg?'f':'t';cur[k]=(t<0||t>1)?null:lg?o.xmin*Math.pow(o.xmax/o.xmin,t):o.xmin+t*(o.xmax-o.xmin);redraw()};c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(x){}mv(e)});c.addEventListener('pointermove',e=>{if(c.hasPointerCapture&&c.hasPointerCapture(e.pointerId))mv(e)})});
+
 const S=st('set',{});$('temp').value=$('temp2').value=S.temp??30;$('tempLabel').textContent=$('temp').value+' °C';if(S.sm)oct=S.sm;cohThr=S.coh??50;showCoh=S.showCoh!==false;fdStepVal=S.fdStep??0.01;yr=S.yr??24;winMs=S.win??0;mr=!!S.mr;if(S.exp!=null)$('expSm').value=S.exp;calOn=S.calOn!==false;rtaOn=S.rtaOn!==false;$('calUse').checked=calOn;$('calInv').checked=!!S.inv;rtaUI();
 $('calUse').onchange=()=>{calOn=$('calUse').checked;saveSet();calBadge()};
 $('calInv').addEventListener('change',saveSet);
@@ -280,9 +781,13 @@ lab();syncOctUI();syncFdUI();saveSet();
 $('cohCurveBtn').onclick=()=>{showCoh=!showCoh;lab();saveSet();drawTF()};
 $('cohBtn').onclick=()=>{const a=[0,30,50,70];cohThr=a[(a.indexOf(cohThr)+1)%4];lab();saveSet();drawTF()};
 $('winBtn').onclick=()=>{const a=[0,10,20,50,100];winMs=a[(a.indexOf(winMs)+1)%5];lab();saveSet();update()};
-$('expSm').onchange=saveSet;$('flatBtn').onclick=flatDly;document.querySelector('.stick').appendChild($('warn'));
+$('expSm').onchange=saveSet;$('flatBtn').onclick=flatDly;
 $('yBtn').onclick=()=>{const a=[12,24,48,0];yr=a[(a.indexOf(yr)+1)%4];lab();saveSet();drawTF()};
 $('mrBtn').onclick=()=>{mr=!mr;mrN=0;lab();saveSet();update()};
-window.addEventListener('resize',redraw);calUI();renderTraces();Object.keys(BS).forEach(id=>plot(id,BS[id]));
+window.addEventListener('resize',redraw);
+calUI();renderTraces();
+Object.keys(BS).forEach(id=>plot(id,BS[id]));
 })();
-</script></body></html>
+</script>
+</body>
+</html>
