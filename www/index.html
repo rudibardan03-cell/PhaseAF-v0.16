@@ -165,13 +165,14 @@ main{
 #tfHead{padding:6px 10px!important;flex:0 0 auto}
 #rtaHead{padding:6px 10px!important;flex:0 0 auto}
 #delHead{padding:8px 10px!important;flex:0 0 auto}
+@media (orientation:landscape) and (max-height:520px){html,body{height:auto!important;min-height:100%;overflow:auto!important}body>*:not(.stick):not(.nav){height:auto!important;overflow:visible!important}body{padding-bottom:80px!important}.stick{position:static!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="stick">
     <header class="top">
-      <div><span class="brand">PhaseAF</span><span class="tag">MOBILE v0.22</span></div>
+      <div><span class="brand">PhaseAF</span><span class="tag">MOBILE v0.23</span></div>
       <div class="actions">
         <button id="genBtn" class="warn">GEN OFF</button>
         <button id="runBtn" class="primary">▶ RUN</button>
@@ -295,7 +296,7 @@ main{
           <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
             <span class="pill" id="distance">DIST — m</span>
             <span class="pill" id="confidence">CONF —%</span>
-            <span class="pill" id="delayPol">POLARITY —</span>
+            <span class="pill" id="delayPol" title="Tanda puncak IR">POL (puncak IR) —</span>
           </div>
         </div>
         <div class="controls one" style="margin-top:7px">
@@ -383,7 +384,7 @@ main{
             <label class="sub" style="color:var(--txt)"><input id="invertB" type="checkbox"> Invert polarity B</label>
             <span class="sub" id="sumDelayLabel">0.00 ms</span>
           </div>
-          <button id="alignBtn" class="primary" style="width:100%;flex:0 0 auto;padding:10px">AUTO ALIGN</button>
+          <div style="display:flex;gap:6px;flex:0 0 auto"><button id="autoAB" class="primary" style="flex:1;padding:10px 4px">AUTO PENUH</button><button id="alignBtn" style="flex:1;padding:10px 4px">RENTANG MANUAL</button></div>
           <div class="sub" id="alignRes" style="flex:0 0 auto"></div>
         </div>
 
@@ -397,7 +398,7 @@ main{
           <label class="field" style="flex:0 0 auto">Trace C (opsional)<select id="traceC"></select></label>
           <label class="field" style="flex:0 0 auto">Delay C (ms)<input id="delayC" type="number" step="0.01" value="0.00" inputmode="decimal"></label>
           <label class="sub" style="color:var(--txt);flex:0 0 auto"><input id="invertC" type="checkbox"> Invert polarity C</label>
-          <button id="alignC" class="primary" style="width:100%;flex:0 0 auto;padding:10px">AUTO ALIGN C ke A+B</button>
+          <div style="display:flex;gap:6px;flex:0 0 auto"><button id="autoC" class="primary" style="flex:1;padding:10px 4px">AUTO PENUH C</button><button id="alignC" style="flex:1;padding:10px 4px">RENTANG MANUAL</button></div>
           <div class="sub" id="alignCRes" style="flex:0 0 auto">Pakai rentang Hz di atas (ubah ke area crossover C).</div>
         </div>
       </div>
@@ -467,7 +468,7 @@ main{
 
       <div class="card">
         <h3>ABOUT PHASEAF</h3>
-        <b>PhaseAF Mobile Analyzer · v0.22</b>
+        <b>PhaseAF Mobile Analyzer · v0.23</b>
         <p class="sub" style="margin-top:6px">v0.22 — Menggabungkan mesin v0.20 (kurva koherensi merah + skala 0–100%, popup smoothing &amp; Fine ms, tombol rata 1 baris) dengan tata letak full layar tanpa scroll untuk RTA, Delay/IR, dan 3 sub-halaman Traces (Daftar, Align A+B, Trace C).</p>
       </div>
     </section>
@@ -557,7 +558,7 @@ const a=Math.abs(re[(pi-1+n)%n]),c=Math.abs(re[(pi+1)%n]),dn=2*(a-2*pv+c),sub=dn
 const base=pi<h?pi:pi-n,X=[],Y=[];let me=1;if(irEtc){me=0;for(let j=0;j<1024;j++){const i=(pi-128+j+n)%n;me=Math.max(me,Math.hypot(ar[i],ai[i]))}}
 for(let j=0;j<1024;j++){const i=(pi-128+j+n)%n;X.push((base-128+j)/rate*1000);Y.push(irEtc?20*Math.log10(Math.hypot(ar[i],ai[i])/me+1e-5):re[i]/pv)}
 Object.assign(last,{delay:dly,conf,pol,ir:{x:X,y:Y}});if(autoDly&&conf>20)tfDly=dly;
-const ps=pol>0?'+ NORMAL':'− INVERTED';$('delTitle').textContent=refInt?'DELAY TOTAL (LATENSI SISTEM + AKUSTIK)':'DETECTED ACOUSTIC DELAY';$('delayBig').textContent=(dly+(refInt?shift/rate*1000:0)).toFixed(2).replace(/^-(?=0\.00)/,'')+' ms';$('distance').textContent=refInt?'DIST — · sisa '+dly.toFixed(2)+' ms':'DIST '+dist.toFixed(2).replace(/^-(?=0\.00)/,'')+' m · '+(331.3+.606*temp).toFixed(1)+' m/s';$('confidence').textContent='CONF '+conf.toFixed(0)+'%';$('polarity').textContent='POL '+ps;$('delayPol').textContent='POLARITY '+ps}
+const ps=pol>0?'+ NORMAL':'− INVERTED';$('delTitle').textContent=refInt?'DELAY TOTAL (LATENSI SISTEM + AKUSTIK)':'DETECTED ACOUSTIC DELAY';$('delayBig').textContent=(dly+(refInt?shift/rate*1000:0)).toFixed(2).replace(/^-(?=0\.00)/,'')+' ms';$('distance').textContent=refInt?'DIST — · sisa '+dly.toFixed(2)+' ms':'DIST '+dist.toFixed(2).replace(/^-(?=0\.00)/,'')+' m · '+(331.3+.606*temp).toFixed(1)+' m/s';$('confidence').textContent='CONF '+conf.toFixed(0)+'%';$('polarity').textContent='POL '+ps;$('delayPol').textContent='POL (puncak IR) '+ps}
 
 // ---------- Plot ----------
 const near=(a,v)=>{let l=0,h=a.length-1;while(h-l>1){const m=(l+h)>>1;if(a[m]<v)l=m;else h=m}return Math.abs(a[l]-v)<=Math.abs(a[h]-v)?l:h};
@@ -621,6 +622,19 @@ function drawSum(){
   plot('sumPlotC',{...BS.sumPlotC,ymin:ymaxC-48,ymax:ymaxC,series:serC});
 }
 $('traceC').onchange=$('invertC').onchange=$('delayC').oninput=drawSum;
+// ---------- Auto Alignment penuh ----------
+const smo=m=>m.map((_,i)=>{let p=0,n=0;for(let j=Math.max(0,i-8);j<=Math.min(m.length-1,i+8);j++){p+=Math.pow(10,m[j]/10);n++}return 10*Math.log10(p/n+1e-20)});
+function xover(ma,mb){const a=smo(ma),b=smo(mb),I=G.map((f,i)=>i).filter(i=>G[i]>=30&&G[i]<=16000),top=Math.max(...I.map(i=>Math.max(a[i],b[i]))),low=i=>Math.min(a[i],b[i]);let c=-1;
+for(const i of I)if(i&&(a[i]-b[i])*(a[i-1]-b[i-1])<=0&&(c<0||low(i)>low(c)))c=i;let weak=false;if(c<0){weak=true;c=I.reduce((x,i)=>low(i)>low(x)?i:x,I[0])}
+if(low(c)<top-25)weak=true;const ok=i=>i>=0&&i<G.length&&Math.abs(a[i]-b[i])<=18&&G[i]>G[c]/2&&G[i]<G[c]*2;let l=c,h=c;while(ok(l-1))l--;while(ok(h+1))h++;
+if(G[h]/G[l]<1.4){l=G.findIndex(f=>f>=G[c]/1.3);h=G.findIndex(f=>f>=G[c]*1.3)}return{lo:Math.round(G[l]),hi:Math.round(G[h]),fc:Math.round(G[c]),weak}}
+function bestDelay(base,t,lo,hi){const ix=[];G.forEach((f,i)=>{if(f>=lo&&f<=hi)ix.push(i)});const sl=$('sumDelay'),mn=Math.max(-10,+sl.min),mx=Math.min(10,+sl.max),res=[];
+for(const sg of[1,-1])for(let k=Math.round(mn*100);k<=Math.round(mx*100);k++){const d=k/100;let e=0;for(const i of ix){const p=t.phase[i]*PI/180-2*PI*G[i]*d/1000,m=Math.pow(10,t.mag[i]/20),[r,q]=base[i];e+=20*Math.log10(Math.hypot(r+sg*m*Math.cos(p),q+sg*m*Math.sin(p))/(Math.hypot(r,q)+m+1e-12)+1e-4)}res.push({d,sg,e:e/ix.length})}
+const top=Math.max(...res.map(r=>r.e)),pk=res.filter((r,i)=>(!res[i-1]||res[i-1].sg!==r.sg||r.e>=res[i-1].e)&&(!res[i+1]||res[i+1].sg!==r.sg||r.e>=res[i+1].e)),near=pk.filter(r=>r.e>=top-.05).sort((x,y)=>Math.abs(x.d)-Math.abs(y.d)||y.sg-x.sg),w=near[0];w.amb=pk.some(r=>r!==w&&r.e>=w.e-.3);w.pct=Math.round(100*Math.pow(10,w.e/20));return w}
+const hasil=(x,r,add)=>'Crossover ±'+x.fc+' Hz (rentang '+x.lo+'–'+x.hi+'). '+add+(r.sg<0?', polaritas dibalik':', polaritas normal')+'. Penjumlahan '+r.pct+'%.'+(x.weak?' PERHATIAN: tumpang tindih lemah, cek pilihan trace.':'')+(r.amb?' Ada kemungkinan lain yang hampir sama, pastikan dengan ukur nyata.':'');
+const setRange=x=>{$('alLo').value=$('alLoC').value=x.lo;$('alHi').value=$('alHiC').value=x.hi};
+$('autoAB').onclick=()=>{const a=trSel('traceA'),b=trSel('traceB'),o=$('alignRes');if(!a||!b||a===b){o.textContent='Pilih dua trace berbeda (A dan B).';return}const x=xover(a.mag,b.mag),r=bestDelay(sumVec([[a,0,1]]),b,x.lo,x.hi);setRange(x);$('invertB').checked=r.sg<0;sdSet(r.d);drawSum();o.textContent=hasil(x,r,r.d<0?'Tambah delay '+(-r.d).toFixed(2)+' ms pada '+a.name:'Tambah delay '+r.d.toFixed(2)+' ms pada '+b.name)};
+$('autoC').onclick=()=>{const a=trSel('traceA'),b=trSel('traceB'),c=trSel('traceC'),o=$('alignCRes');if(!a||!b||!c||a===b||c===a||c===b){o.textContent='Pilih tiga trace berbeda (A, B, C).';return}const base=sumVec(ab()),x=xover(base.map(([r,q])=>20*Math.log10(Math.hypot(r,q)+1e-9)),c.mag),r=bestDelay(base,c,x.lo,x.hi);setRange(x);$('delayC').value=r.d.toFixed(2);$('invertC').checked=r.sg<0;drawSum();o.textContent=hasil(x,r,r.d<0?'Tambah delay '+(-r.d).toFixed(2)+' ms pada '+a.name+' dan '+b.name:'Tambah delay '+r.d.toFixed(2)+' ms pada '+c.name)};
 $('alLoC').oninput=()=>{$('alLo').value=$('alLoC').value};
 $('alHiC').oninput=()=>{$('alHi').value=$('alHiC').value};
 $('alLo').oninput=()=>{$('alLoC').value=$('alLo').value};
@@ -651,7 +665,7 @@ document.querySelectorAll('.subtabs button').forEach(b=>b.onclick=()=>{
 function locTime(v){const d=new Date(v);if(isNaN(d))return v;const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
 function rb(o){dh=[];const e=$('runBadge');e.textContent=o?'● LIVE':'■ STOPPED';e.classList.toggle('on',!!o)}
 function mz(b,t,db,clip){const c=clip>.99||db>-3?'#ff2d2d':db>-6?'#f5c542':db<-40?'#e5484d':db<-30?'#f5c542':'';$(b).style.background=c;$(t).style.color=c}
-function noRef(){dh=[];Object.assign(last,{mag:[],raw:null,phase:[],coh:[],delay:0,conf:0,ir:{x:[],y:[]}});['magPlot','phasePlot','irPlot'].forEach(id=>plot(id,{...BS[id],series:[]}));[['tfDelay','— ms'],['polarity','POL —'],['cohVal','—'],['delayBig','— ms'],['distance','DIST —'],['confidence','CONF —'],['delayPol','POLARITY —']].forEach(([i,t])=>{$(i).textContent=t})}
+function noRef(){dh=[];Object.assign(last,{mag:[],raw:null,phase:[],coh:[],delay:0,conf:0,ir:{x:[],y:[]}});['magPlot','phasePlot','irPlot'].forEach(id=>plot(id,{...BS[id],series:[]}));[['tfDelay','— ms'],['polarity','POL —'],['cohVal','—'],['delayBig','— ms'],['distance','DIST —'],['confidence','CONF —'],['delayPol','POL (puncak IR) —']].forEach(([i,t])=>{$(i).textContent=t})}
 function update(){const bw=(db,id)=>{$(id).style.width=Math.max(0,Math.min(100,(db+60)/60*100))+'%'};$('measDb').textContent=lv[0].toFixed(0);$('refDb').textContent=lv[1].toFixed(0);bw(lv[0],'measBar');bw(lv[1],'refBar');mz('measBar','measDb',lv[0],lv[2]);mz('refBar','refDb',lv[1],lv[3]);if(freeze)return;if(refInt&&++sc%30===1)coarse();const W=welch();if(!W)return;
 let same=true;for(let i=0;i<256&&same;i++)if(Math.abs(W.L[W.L.length-1-i]-W.R[W.R.length-1-i])>1e-7)same=false;const m=mono||same,wn=$('warn');
 if(same&&!mono&&!refInt&&$('refMode').value==='auto'&&lv[0]>-60){if(++sameN>=8){sameN=0;forceInt=true;connect();return}}else sameN=0;
@@ -726,7 +740,7 @@ $('fdReset').onclick=()=>{autoDly=true;$('autoDly').classList.add('active');tfDl
 const persist=()=>{sv('traces',traces);renderTraces()};
 function saveCurrent(){if(!last.mag.length){setState('Belum ada data TF. Jalankan RUN dulu.');return}traces.unshift({id:Date.now(),name:'TF '+(traces.length+1),cal:calTag(),sm:oct,delay:+tfDly.toFixed(3),mag:last.mag.map(v=>+v.toFixed(2)),phase:last.raw.map(v=>+v.toFixed(1)),coh:last.coh.map(v=>+v.toFixed(2)),time:new Date().toISOString()});persist();setState('Trace tersimpan')}
 function fixTrace(t){const n=t.mag.length;if(n===G.length&&t.phase&&t.phase.length===n)return t;const xs=t.freq&&t.freq.length===n?t.freq:G.map((f,i)=>20*Math.pow(1000,i/(n-1))),ip=(a,f)=>{if(!a||!a.length)return 0;let i=1;while(i<n-1&&xs[i]<f)i++;const t0=(Math.log(f)-Math.log(xs[i-1]))/(Math.log(xs[i])-Math.log(xs[i-1]));return a[i-1]+(a[i]-a[i-1])*Math.max(0,Math.min(1,t0))};return{...t,delay:t.delay||0,mag:G.map(f=>ip(t.mag,f)),phase:G.map(f=>ip(t.phase,f))}}
-function renderTraces(){$('traceCount').textContent=traces.length+' saved on device';[$('traceA'),$('traceB'),$('traceC')].forEach(s=>{const v=s.value;s.innerHTML=(s.id==='traceC'?'<option value="">— tanpa C —</option>':'')+traces.map(t=>`<option value="${t.id}">${t.name} (${t.delay.toFixed(2)} ms)</option>`).join('');if(v)s.value=v});
+function renderTraces(){setTimeout(()=>{const a=$('traceA'),b=$('traceB');if(traces.length>1&&a.value===b.value){b.value=traces.find(t=>String(t.id)!==a.value).id;drawSum()}},0);$('traceCount').textContent=traces.length+' saved on device';[$('traceA'),$('traceB'),$('traceC')].forEach(s=>{const v=s.value;s.innerHTML=(s.id==='traceC'?'<option value="">— tanpa C —</option>':'')+traces.map(t=>`<option value="${t.id}">${t.name} (${t.delay.toFixed(2)} ms)</option>`).join('');if(v)s.value=v});
 $('traceList').innerHTML=traces.map((t,i)=>`<div class="trace"><span class="dot" style="background:${i%2?'#17b317':'#c27bff'}"></span><div class="grow"><b>${t.name} (${t.delay.toFixed(2)} ms)</b><small>TF · ${locTime(t.time)}</small></div><button data-show="${t.id}" class="${showTr==t.id?'active':''}">◉</button><button data-exp="${t.id}">TXT</button><button data-ren="${t.id}">✎</button><button data-del="${t.id}">✕</button></div>`).join('');
 document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{showTr=showTr==b.dataset.show?null:b.dataset.show;renderTraces();setState(showTr?'Trace ditampilkan di halaman Transfer':'Overlay trace dimatikan');drawTF()});
 document.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const t=traces.find(x=>x.id==b.dataset.ren),n=prompt('Nama trace:',t.name);if(n){t.name=n;const d=prompt('Delay kompensasi (ms):',t.delay);if(d!==null&&isFinite(parseFloat(d))){const nd=parseFloat(d);t.phase=t.phase.map((p,i)=>+wr(p+360*G[i]*(t.delay-nd)/1000).toFixed(1));t.delay=nd}persist()}});
@@ -766,7 +780,7 @@ $('calUse').onchange=()=>{calOn=$('calUse').checked;saveSet();calBadge()};
 $('calInv').addEventListener('change',saveSet);
 function saveSet(){sv('set',{temp:+$('temp').value,sm:oct,coh:cohThr,showCoh:showCoh,fdStep:fdStepVal,win:winMs,exp:$('expSm').value,calOn:calOn,inv:$('calInv').checked,rtaOn:rtaOn,mr:mr,yr:yr})}
 const lab=()=>{
-  $('cohCurveBtn').textContent=showCoh?'COH CURVE':'COH OFF';
+  $('cohCurveBtn').textContent=showCoh?'KURVA ON':'KURVA OFF';
   $('cohCurveBtn').classList.toggle('coh-on',showCoh);
   $('cohBtn').textContent=cohThr?'COH ≥'+cohThr+'%':'COH OFF';
   $('cohBtn').classList.toggle('active',!!cohThr);
